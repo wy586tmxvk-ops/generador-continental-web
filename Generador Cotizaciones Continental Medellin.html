@@ -433,6 +433,7 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
 .g3 div{height:150px;border-radius:12px;background:#e8edf1 center/cover no-repeat}
 .cabs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
 .cab{border:2px solid #12CDBF;border-radius:16px;overflow:hidden;background:#fff}
+.cabs.one{grid-template-columns:1fr}.cabs.one .ph{height:230px}
 .cab .ph{height:140px;background:#e8edf1 center/cover no-repeat}
 .cab .in{padding:10px 16px 12px}
 .cab .lb{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0E8F86}
@@ -1628,7 +1629,7 @@ function render(){
   const voInv=!VOn?"":hoteles.length||T.pasadia||T.crucero?`<p class="h2" style="margin-top:22px">Tus tiquetes</p>${voIntro(". "+(voRows.flat().length>1?"Se suman":"Se suma")+" al valor del plan")}<div class="vinv${voRows.flat().length>6?" vc":""}">${voCards().join("")}</div>`:`<p class="h2">Tu inversión</p>${voIntro("")}<div class="vinv${voRows.flat().length>6?" vc":""}">${voCards().join("")}</div>`;
   const invs=invArr.join("");
   const cabs=[1,2,3,4].map(i=>({n:d["cr_c"+i+"n"],p:num(d["cr_c"+i+"p"]),k:num(d["cr_c"+i+"k"]),f:fotos.cm[i-1]})).filter(c=>c.n.trim());
-  const crInv=T.crucero?`<p class="h2"${invArr.length?' style="margin-top:22px"':""}>Camarotes y tarifas</p><div class="cabs">${cabs.map((c,i)=>`<div class="cab">${c.f?`<div class="ph" ${bg(c.f)}></div>`:""}<div class="in"><div class="lb">Opción ${i+1} · ${esc(pax)}</div><div class="nm">${esc(c.n)}</div>${ad?`<div class="rw"><span>Por adulto</span><span class="hl">${copQ(c.p)}</span></div>`:""}${ni?`<div class="rw"><span>Por niño</span><span class="hl">${copQ(c.k||c.p)}</span></div>`:""}<div class="tt"><span>Total</span><span class="hl">${copQ(c.p*ad+(c.k||c.p)*ni)}</span></div></div></div>`).join("")}</div>${noincBox(lines(d.cr_noinc))}`:"";
+  const crInv=T.crucero?`${noincBox(lines(d.cr_noinc))}<p class="h2"${invArr.length||lines(d.cr_noinc).length?' style="margin-top:22px"':""}>${cabs.length>1?"Camarotes y tarifas":"Tu camarote y tarifa"}</p><div class="cabs${cabs.length===1?" one":""}">${cabs.map((c,i)=>`<div class="cab">${c.f?`<div class="ph" ${bg(c.f)}></div>`:""}<div class="in"><div class="lb">${cabs.length>1?"Opción "+(i+1)+" · ":""}${esc(pax)}</div><div class="nm">${esc(c.n)}</div>${ad?`<div class="rw"><span>Por adulto</span><span class="hl">${copQ(c.p)}</span></div>`:""}${ni?`<div class="rw"><span>Por niño</span><span class="hl">${copQ(c.k||c.p)}</span></div>`:""}<div class="tt"><span>Total</span><span class="hl">${copQ(c.p*ad+(c.k||c.p)*ni)}</span></div></div></div>`).join("")}</div>`:"";
   const ivCore=(invArr.length?`<p class="h2">Tu inversión</p><div class="ivs${invArr.length==2?" ivtwo":invArr.length==4&&!CT?" ivfour":invArr.length>2?" ivthree":""}">${invs}</div>`:"")+voInv+crInv;
   const ivBlock=ivCore+notasBox(d);
   // bloques que se acomodan solos: se llena cada página antes de abrir otra
