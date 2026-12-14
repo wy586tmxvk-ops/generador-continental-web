@@ -455,6 +455,9 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
 .ivs.ivfour{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ivs.ivfour .iv{flex-direction:column;margin-top:0}.ivs.ivfour .iv .ph{flex:0 0 105px;width:100%}.ivs.ivfour .iv .in{padding:12px 16px 14px}.ivs.ivfour .rw,.ivs.ivfour .tt{flex-direction:row;justify-content:space-between;align-items:center;gap:8px}.ivs.ivfour .rw{margin-top:4px;font-size:13.5px}.ivs.ivfour .tt{margin-top:8px;padding-top:8px}.ivs.ivfour .hl{font-size:18px}.ivs.ivfour .lb{font-size:10.5px}.ivbig .ivs.ivfour .iv .ph{flex:0 0 150px}
 .ivs{margin-top:12px}.ivs .iv:first-child{margin-top:0}
 .endcta{margin-top:26px;text-align:center}
+.slogbar{width:60px;height:5px;background:var(--tq);border-radius:3px;margin:36px auto 0}
+.slog{font-size:22px;font-weight:800;letter-spacing:.02em;color:var(--nv);margin:30px 0 0}
+.slog.end{margin:0;text-align:center}
 
 /* ---------- Circuito / Eurotrip: itinerario día a día ---------- */
 .route{display:flex;align-items:flex-start;justify-content:center;margin:24px auto 0;width:100%}
@@ -1317,8 +1320,7 @@ function render(){
     ${sub?`<p class="tag">${esc(sub)}</p>`:""}
     ${sh?`<div class="ship"><img src="${sh}" alt=""></div>`:""}
     <div class="facts" style="grid-template-columns:repeat(${d.cr_salida?4:3},1fr)"><div><b>Fechas</b><span>${esc(rangeV||range)}</span></div><div><b>Duración</b><span>${dur}</span></div><div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.cr_salida?`<div><b>Zarpe</b><span>${esc(d.cr_salida)}</span></div>`:""}</div>
-    ${inc.length?`<div style="margin-top:16px;width:100%"><p class="kick nv" style="text-align:center">Tu crucero incluye</p><div class="cinc">${inc.map(x=>`<div><i>${CKS}</i><span>${esc(x)}</span></div>`).join("")}</div></div>`:""}
-    <div class="cta" style="margin-top:22px">¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.</div>`,"cover")};
+    ${inc.length?`<div style="margin-top:16px;width:100%"><p class="kick nv" style="text-align:center">Tu crucero incluye</p><div class="cinc">${inc.map(x=>`<div><i>${CKS}</i><span>${esc(x)}</span></div>`).join("")}</div></div>`:""}`,"cover")};
   let out=T.crucero?crCover():page("Propuesta de viaje · "+fh,`
     <p class="kick">Propuesta de viaje para</p><p class="who">${esc(d.cliente)}</p>
     <h2 class="dest" style="font-size:${Math.min(82,Math.floor(1180/Math.max(1,d.destino.length)))}px">${esc(d.destino)}</h2><div class="bar"></div>
@@ -1327,8 +1329,7 @@ function render(){
     <div class="facts" style="grid-template-columns:repeat(${(d.origen?4:3)-(dur?0:1)},1fr)"><div><b>Fechas</b><span>${esc(rangeV||range)}</span></div>${dur?`<div><b>${tiqSolo&&!durCus?"Tiquete":"Duración"}</b><span>${dur}</span></div>`:""}<div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>
     <p class="hi">¡Gracias por elegirnos, ${esc(d.cliente)}!</p>
     <p class="lead">En Continental Turismo Internacional nos alegra mucho acompañarte a planear este viaje. ${aqui}</p>
-    <div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dots.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>
-    <div class="cta">¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.</div>`,"cover");
+    <div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dots.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`,"cover");
 
   const QI={vuelos:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E8F86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-3-2-7 3-6-3-2 1 4 4-4 2-2-1-1 1 3 3z"/></svg>',
    bag:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E8F86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4h6v3"/><path d="M9 11v5M15 11v5"/></svg>',
@@ -1457,8 +1458,7 @@ function render(){
     ${hero?`<div class="ihero" ${bg(hero)}></div>`:""}
     ${strip}${facts}
     ${lead?`<p class="hi" style="margin-top:${hero?26:40}px">¡Gracias por elegirnos, ${esc(d.cliente)}!</p><p class="lead">En Continental Turismo Internacional nos alegra mucho acompañarte a planear este viaje. Aquí encontrarás tu ruta, el itinerario día a día${HS.length?", tus hoteles":""} y tu inversión.</p>`:""}
-    ${inc?`<div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dotsI.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:""}
-    <div class="cta" style="margin-top:${hero?22:36}px">${ctaTx}</div>`;
+    ${inc?`<div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dotsI.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:""}`;
     const cvL="Propuesta de viaje · "+fh;
     let cv=coverIn(true,true);if(!fitsC(cvL,cv,"cover"))cv=coverIn(false,true);if(!fitsC(cvL,cv,"cover"))cv=coverIn(false,false);
     out+=page(cvL,cv,"cover");
@@ -1511,8 +1511,9 @@ function render(){
     const lab="Itinerario · "+ttl;
     const W=a=>a.map(b=>`<div class="blk ${b.c||""}">${b.h}</div>`).join("");
     let cur=[];B.forEach(b=>{if(cur.length&&!fitsC(lab,W([...cur,b]),"")){out+=page(lab,W(cur));cur=[]}cur.push(b)});
-    const ctaB={c:"isec",h:`<div class="cta endcta" style="margin-top:4px">${ctaTx}</div>`};
-    if(fitsC(lab,W([...cur,ctaB]),""))cur.push(ctaB);
+    const ctaB={c:"isec",h:`<div class="cta endcta" style="margin-top:4px">${ctaTx}</div><div class="slogbar"></div><p class="slog end">Descubre el mundo con nosotros</p>`};
+    const ctaS={c:"isec",h:`<div class="cta endcta" style="margin-top:4px">${ctaTx}</div>`};
+    if(fitsC(lab,W([...cur,ctaB]),""))cur.push(ctaB);else if(fitsC(lab,W([...cur,ctaS]),""))cur.push(ctaS);
     out+=page(lab,W(cur));
     $("doc").innerHTML=out;
     document.querySelectorAll("#doc .dest").forEach(e=>{e.style.whiteSpace="nowrap";let s=parseFloat(e.style.fontSize)||82;while(e.scrollWidth>e.clientWidth+1&&s>24){s-=2;e.style.fontSize=s+"px"}});
@@ -1643,10 +1644,10 @@ function render(){
     if(cur.length&&!fits(lastLabel,w([...cur,bk]))){out+=page(lastLabel,w(cur));cur=[]}
     cur.push(bk)});
   // última página: si la inversión queda sola y hay fotos, se muestra en grande; al final, el mensaje de cierre si cabe
-  const cta=`<div class="cta endcta">¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.</div>`;
+  const cta=`<div class="cta endcta">¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.</div><div class="slogbar"></div><p class="slog end">Descubre el mundo con nosotros</p>`;
   let lastInner=cur.map(y=>`<div class="blk">${y}</div>`).join(""),lastCls="";
   if(cur.length===1&&cur[0]===ivBlock&&!T.crucero&&(hoteles.some(h=>h.f[0])||(T.pasadia&&fotos.pd.some(Boolean)))){const tryIn=lastInner;if(fitsC(lastLabel,tryIn,"ivbig"))lastCls="ivbig"}
-  if(fitsC(lastLabel,lastInner+cta,lastCls))lastInner+=cta;
+  if(fitsC(lastLabel,lastInner+cta,lastCls))lastInner+=cta;else if(fitsC(lastLabel,lastInner+cta.split('<div class="slogbar">')[0],lastCls))lastInner+=cta.split('<div class="slogbar">')[0];
   out+=page(lastLabel,lastInner,lastCls);
   $("doc").innerHTML=out;
   document.querySelectorAll("#doc .dest").forEach(e=>{e.style.whiteSpace="nowrap";let s=parseFloat(e.style.fontSize)||82;while(e.scrollWidth>e.clientWidth+1&&s>24){s-=2;e.style.fontSize=s+"px"}});
