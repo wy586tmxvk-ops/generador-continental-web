@@ -425,8 +425,9 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
 .cinc div{display:flex;gap:10px;align-items:flex-start}
 .cinc i{flex:0 0 22px;height:22px;border-radius:6px;background:#E8F9F6;display:grid;place-items:center}
 .cinc i svg{width:13px;height:13px}
-.days{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:10px 24px;margin-top:14px}
-.days div{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--nv)}
+.days{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;gap:20px 24px;margin-top:20px}
+.days div{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--nv)}
+.days b{display:block;font-weight:600;font-size:17px}.days em{font-style:normal;font-weight:400;opacity:.7;font-size:12px;margin-left:4px}.days small{display:block;font-weight:400;font-size:13px;line-height:1.35;opacity:.85;margin-top:2px}
 .days span{background:var(--nv);color:#fff;font-size:11px;font-weight:700;letter-spacing:.08em;border-radius:20px;padding:3px 11px;flex:none}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
 .g3 div{height:150px;border-radius:12px;background:#e8edf1 center/cover no-repeat}
@@ -791,6 +792,10 @@ let NOF={as:false,docs:[]},QI_AUTO=[],QI_BASE=null;
 const noFiltra=x=>{const t=String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();if(NOF.as&&/asistencia medica|seguro (medico|de viaje)|tarjeta de asistencia/.test(t))return false;
   const k=(t.match(/\b(visa|pasaporte|vacuna|fiebre amarilla|permiso de entrada|eta|esta)\b/)||[])[1];return !(k&&NOF.docs.some(dl=>dl.includes(k)))};
 const noincBox=arr=>(arr=arr.filter(noFiltra).map(may),arr.length)?`<div class="noinc${arr.length===1&&arr[0].length<=90?" solo":""}"><b>No incluye</b><div class="nl${arr.length===1||arr.some(x=>x.length>60)?" one":""}">${arr.map(x=>`<div><i>${NOX}</i><span>${esc(x)}</span></div>`).join("")}</div></div>`:"";
+// Itinerario de crucero: "DÍA n | fecha | puerto" abre un día y las líneas siguientes son su descripción; sin encabezados DÍA, una línea = un día.
+const crItin=ls=>{const H=/^D[ÍI]A\s*(\d+)\s*[|:\-–]\s*(.*)$/i;if(!ls.some(x=>H.test(x)))return ls.map((x,i)=>({n:i+1,t:x,f:"",d:""}));
+  const o=[];let c=null;for(const x of ls){const m=x.match(H);if(m){const p=m[2].split("|").map(y=>y.trim()).filter(Boolean);let f="";if(p.length>1&&/^\d{4}-\d{2}-\d{2}$/.test(p[0])){const q=p.shift().split("-");f=(+q[2])+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][+q[1]-1]}
+    c={n:+m[1],t:p.join(" | ")||"Por confirmar",f,d:""};o.push(c)}else if(c){if(!c.d)c.d=x.length>70?x.slice(0,67).replace(/\s+\S*$/,"")+"…":x}else o.push({n:o.length+1,t:x,f:"",d:""})}return o};
 const lines=s=>String(s||"").split(/\n/).map(x=>x.replace(/^[\s•\-*✓]+/,"").trim()).filter(Boolean);
 // No incluye: cada cosa con su propia x (Sara, 11 dic). Se separa por línea, «·», «|» o «;»; si todo vino en una sola línea con comas (escrito a mano), también por comas (no las de un número como 1,5)
 const noItems=s=>{let L=String(s||"").split(/\s*[·|;]\s*|\n/).map(x=>x.replace(/^[\s•\-*✓]+/,"").replace(/[.,;\s]+$/,"").trim()).filter(Boolean);if(L.length===1&&/,\s*\D/.test(L[0]))L=L[0].split(/\s*,\s*(?!\d)/).map(x=>x.trim()).filter(Boolean);return L};
@@ -1581,10 +1586,10 @@ function render(){
     if(svcAt[i]&&!comb[i])out+=packBands(l,svcB[i],(svcAt[i].length>1?"Tus tours en ":"Tu tour en ")+(CIUP[i]||"este destino"))});
 
   const CAL='<svg viewBox="0 0 24 24" fill="none" stroke="#1B2A45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',CLK='<svg viewBox="0 0 24 24" fill="none" stroke="#1B2A45" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>';
-  if(T.crucero){const dias=lines(d.cr_dias),info=lines(d.cr_info).slice(0,10),ex=fotos.cx.filter(Boolean);
+  if(T.crucero){const dias=lines(d.cr_dias),crDias=crItin(dias),info=lines(d.cr_info).slice(0,10),ex=fotos.cx.filter(Boolean);
     if(dias.length||info.length||ex.length)out+=page(d.cr_barco,`
     ${dias.length?`<p class="h2">Itinerario estimado</p><p class="hsub">${dur}${d.cr_salida?" · saliendo de "+esc(d.cr_salida):""}</p>
-    <div class="days" style="grid-template-rows:repeat(${Math.ceil(dias.length/2)},auto)">${dias.map((x,i)=>`<div><span>DÍA ${i+1}</span><b>${esc(x)}</b></div>`).join("")}</div>`:""}
+    <div class="days" style="grid-template-rows:repeat(${Math.ceil(crDias.length/2)},auto)">${crDias.map(x=>`<div><span>DÍA ${x.n}</span><b>${esc(x.t)}${x.f?` <em>${esc(x.f)}</em>`:""}${x.d?`<small>${esc(x.d)}</small>`:""}</b></div>`).join("")}</div>`:""}
     ${info.length?`<p class="h2" style="margin-top:26px">Características de tu barco</p>${offer(info)}`:""}
     ${ex.length?`<div class="g3">${ex.slice(0,3).map(u=>`<div ${bg(u)}></div>`).join("")}</div>`:""}`,"")}
   if(T.pasadia){const F6=fotos.pd.filter(Boolean),mh=400;
