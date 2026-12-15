@@ -610,7 +610,7 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
   <div class="dmodes"><p>¿Qué documento vas a hacer?</p><div><button class="dm on" id="d_cot" type="button">Cotización</button><button class="dm" id="d_emi" type="button">Emisión</button><button class="dm" id="d_op" type="button">Voucher operador</button><button class="dm" id="d_sal" type="button">Reserva con saldo</button></div></div>
   <div class="types" data-only="cot emi"><p>¿Qué vas a cotizar? Marca todo lo que incluye.</p><div class="chips" id="types"></div></div>
   <div class="mode"><p>¿Cómo quieres llenar la cotización?</p><div><button class="mbtn on" id="m_paste" type="button">Pegar todo de Conti lector</button><button class="mbtn" id="m_hand" type="button">Llenar a mano</button></div></div>
-  <div class="paste" id="pastebox"><b>Pega aquí el bloque completo</b><textarea id="pegar" placeholder="Lo que te devuelve Conti lector: CLIENTE:, DESTINO:, VUELOS:, HOTEL:…"></textarea><button class="btn" id="llenar" type="button">Llenar el formulario</button><span id="pmsg"></span></div>
+  <div class="paste" id="pastebox"><b>Pega aquí el bloque completo</b><textarea id="pegar" placeholder="Lo que te devuelve Conti lector: CLIENTE:, DESTINO:, VUELOS:, HOTEL:…"></textarea><button class="btn" id="llenar" type="button">Llenar el formulario</button><span id="pmsg"></span><div id="casomsg" style="display:none;margin-top:8px;padding:8px 10px;border-radius:6px;background:#fdecea;color:#b3261e;font-weight:600;font-size:13px"></div></div>
   <div class="warn" id="warn"></div>
 
   <details open id="s-cli"><summary>Cliente y viaje</summary><div class="sec">
@@ -1866,7 +1866,7 @@ const HIST=(()=>{
   return{guardar,nueva(){CUR=null;DIRTY=false;lista()},lista}})();
 
 // ---- Pegar todo: lee el bloque de Conti lector y llena todos los campos de una vez ----
-const PK0={CLIENTE:"cliente",DESTINO:"destino",ORIGEN:"origen",FRASE:"frase",ADULTOS:"adultos",NINOS:"ninos",VUELOS:"vuelos",EQUIPAJE:"equipaje",TRASLADO:"trasl",ASISTENCIA:"asplan",TOURS:"tours",
+const PK0={CASO:"@caso",CLIENTE:"cliente",DESTINO:"destino",ORIGEN:"origen",FRASE:"frase",ADULTOS:"adultos",NINOS:"ninos",VUELOS:"vuelos",EQUIPAJE:"equipaje",TRASLADO:"trasl",ASISTENCIA:"asplan",TOURS:"tours",
  HOTEL:"h1_hotel",UBICACION:"h1_hubic",ESTRELLAS:"h1_estrellas",CATEGORIA:"h1_cat",DESCRIPCION:"h1_desc",OFRECE:"h1_ofrece",ACOMODACION:"h1_acom",ALIMENTACION:"h1_alim",PRECIO_ADULTO:"h1_padulto",PRECIO_NINO:"h1_pnino",
  HOTEL2:"h2_hotel",UBICACION2:"h2_hubic",ESTRELLAS2:"h2_estrellas",CATEGORIA2:"h2_cat",DESCRIPCION2:"h2_desc",OFRECE2:"h2_ofrece",ACOMODACION2:"h2_acom",ALIMENTACION2:"h2_alim",PRECIO_ADULTO2:"h2_padulto",PRECIO_NINO2:"h2_pnino",HOTEL3:"h3_hotel",UBICACION3:"h3_hubic",ESTRELLAS3:"h3_estrellas",CATEGORIA3:"h3_cat",DESCRIPCION3:"h3_desc",OFRECE3:"h3_ofrece",ACOMODACION3:"h3_acom",ALIMENTACION3:"h3_alim",PRECIO_ADULTO3:"h3_padulto",PRECIO_NINO3:"h3_pnino",HOTEL4:"h4_hotel",UBICACION4:"h4_hubic",ESTRELLAS4:"h4_estrellas",CATEGORIA4:"h4_cat",DESCRIPCION4:"h4_desc",OFRECE4:"h4_ofrece",ACOMODACION4:"h4_acom",ALIMENTACION4:"h4_alim",PRECIO_ADULTO4:"h4_padulto",PRECIO_NINO4:"h4_pnino",NOCHES:"h1_noches",NOCHES2:"h2_noches",ESTADIAS:"h1_estadias",ESTADIAS2:"h2_estadias",ESTADIAS3:"h3_estadias",ESTADIAS4:"h4_estadias",ESTADIA:"h1_estadias",VARIOS:"@multi",CATEGORIAS:"cats",
  CRUCERO:"cr_barco",NAVIERA:"cr_naviera",ZARPE:"cr_salida",RUTA:"cr_ruta",CRUCERO_INCLUYE:"cr_inc",ITINERARIO:"cr_dias",BARCO:"cr_info",CRUCERO_NOINCLUYE:"cr_noinc",CAMAROTES:"@cam",
@@ -1874,6 +1874,22 @@ const PK0={CLIENTE:"cliente",DESTINO:"destino",ORIGEN:"origen",FRASE:"frase",ADU
  CIRCUITO:"it_nombre",OPERADOR:"it_op",DIAS:"it_dias",HOTELES:"it_hot",HABITACIONES:"it_acom",CIRCUITO_INCLUYE:"it_inc",CIRCUITO_NOINCLUYE:"it_noinc",NOTAS:"notas",DOCUMENTOS:"docreq"};
 const PKD={HOTEL:"hv_hotel",UBICACION:"hv_ubic",CHECKIN:"hv_in",CHECKOUT:"hv_out",RESERVA:"hv_res",HABITACION:"hv_hab",ACOMODACION:"hv_hab",ALIMENTACION:"hv_alim",NOTAS:"hv_notas",PASAJEROS:"e_pax",LOCALIZADOR:"e_loc",TRASLADO:"et_tipo",TRASLADO_IDA:"et_ida",TRASLADO_REGRESO:"et_reg",TRASLADO_PROVEEDOR:"et_prov",ASISTENCIA_VIGENCIA:"e_as_vig",ASISTENCIA_TELEFONO:"e_as_tel",TOUR_PUNTO:"e_tour_punto",INFO:"e_info",ASESOR:"e_asesor",
  TITULO:"o_titulo",SERVICIO:"o_servicio",INCLUYE:"o_inc",NO_INCLUYE:"o_noinc",SOPORTE_NOMBRE:"o_sop_n",SOPORTE_TELEFONO:"o_sop_t",OPERADOR_NOMBRE:"o_op_n",OPERADOR_TELEFONO:"o_op_t",TOTAL:"s_total",ABONO:"s_abono",SALDO:"s_saldo",LIMITE:"s_limite",MEDIOS_PAGO:"s_medios",CONDICIONES:"s_cond"};
+// ---- Casos con nombre (15 dic): la primera línea del bloque dice "CASO: nombre". Sin regla propia, el generador no falla: usa el diseño general y avisa "Revisar: caso nuevo" ----
+const CASOS=["normal","dos destinos","opciones de vuelo","opciones de hotel","circuito","crucero","pasadia","solo tiquetes","estancia y tramo"];
+function revisaCaso(got,has){pegarTodo.caso="";if(got.CASO===undefined)return;
+  const sinT=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+  const c=sinT(got.CASO),orig=String(got.CASO).trim();
+  if(!c||!CASOS.includes(c)){pegarTodo.caso="REVISAR: caso nuevo"+(orig?" («"+orig+"»)":"")+". Usé el diseño general: mira el PDF completo antes de enviarlo y avisa al equipo para crear la regla.";return}
+  const falta=t=>{pegarTodo.caso="REVISAR: el bloque dice «"+orig+"» pero "+t+". Mira el PDF completo antes de enviarlo."};
+  if(c==="circuito"&&!has("CIRCUITO")&&!has("DIAS"))falta("no trae CIRCUITO ni DIAS");
+  else if(c==="crucero"&&!has("CRUCERO"))falta("no trae CRUCERO");
+  else if(c==="pasadia"&&!has("PASADIA"))falta("no trae PASADIA");
+  else if(c==="dos destinos"&&!has("HOTEL2")&&!has("CATEGORIAS"))falta("no trae un segundo hotel (HOTEL2)");
+  else if(c==="opciones de hotel"&&!has("HOTEL2"))falta("no trae HOTEL2");
+  else if(c==="opciones de vuelo"&&!(parseVuelos(got.VUELOS||"").opts||[]).length)falta("no trae OPCIÓN 1 / OPCIÓN 2 en los vuelos");
+  else if(c==="estancia y tramo"&&!has("ESTADIAS"))falta("no trae ESTADIAS");
+  else if(c==="solo tiquetes"&&(has("HOTEL")||has("CIRCUITO")||has("CRUCERO")))falta("trae hotel, circuito o crucero");
+}
 function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
   const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().trim().replace(/\s+/g,"_").replace(/[^A-Z0-9_]/g,"");
   const got={};let cur=null;
@@ -1914,7 +1930,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
       let fin=d[1]||"";const nd=Math.max(0,...[...String(got.DIAS||"").matchAll(/^[-•*\s]*D[IÍií][Aa][Ss]?\s*(\d+)(?:\s*(?:[-–—]|al?)\s*(\d+))?/gm)].map(m=>+(m[2]||m[1])));
       if(!fin&&d[0]&&nd){const t=new Date(d[0]+"T12:00:00");t.setDate(t.getDate()+nd-1);fin=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}
       $("ffin").value=fin;return}
-    let v=got[k];if(PK[k]==="@multi")return;if(PK[k]==="@cam"){lines(v).slice(0,4).forEach((x,i)=>set("cr_c"+(i+1)+"n",x));return}
+    let v=got[k];if(PK[k]==="@multi"||PK[k]==="@caso")return;if(PK[k]==="@cam"){lines(v).slice(0,4).forEach((x,i)=>set("cr_c"+(i+1)+"n",x));return}
     if(/^ALIMENTACION\d?$|^HOTELES$/.test(k))v=String(v).split(/\n/).map(limpiaAlim).join("\n");if(/OFRECE/.test(k))v=v.split(/\s*[|;]\s*|\n/).map(x=>x.trim()).filter(Boolean).join("\n");set(PK[k],v)});
   const has=k=>got[k]&&got[k].trim();
   if(MODE==="cot"&&has("VUELOS"))parseVuelos($("vuelos").value).opts.slice(0,4).forEach((o,i)=>{const k="vo"+(i+1);if(o.pa)set(k+"_pa",fmtMil(o.pa));if(o.pn)set(k+"_pn",fmtMil(o.pn))});
@@ -1964,7 +1980,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
   if(MODE==="cot"&&parseCats(got.CATEGORIAS||"").some(c=>c.pa))pegarTodo.precio=true;
 
   // destino = ciudad donde se duerme (donde llega el vuelo de ida), nunca la ciudad final de un vuelo de salida (ej. Madrid, no Beijing)
-  pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"");if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
+  revisaCaso(got,has);pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"");if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
     if(stay&&fin&&!mismaCiudad(stay,fin)&&mismaCiudad(de,fin)&&!mismaCiudad(de,stay)){const u=$("h1_hubic").value,k=ciudadN(u).length?u.normalize("NFC").toLowerCase().indexOf(stay.toLowerCase()):-1;
       const nuevo=k>=0?u.slice(k).trim():stay;$("destino").value=nuevo;pegarTodo.aviso=" Ojo: cambié el destino de «"+de+"» a «"+nuevo+"»: el cliente duerme en "+stay+"; "+fin+" es solo a donde sigue el vuelo de salida."}}
   // fecha fin = día en que SALE el vuelo de regreso (no el día en que llega a otro lado, ej. Beijing el 22): así los días y noches cuadran
@@ -1976,7 +1992,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
       if($("t_multi").checked&&mismaCiudad(finSalida(v),ciudadDe($("h1_hubic").value)))tE.push(ff);
       if(iso!==ff&&g>=1&&g<=2&&iso>$("fini").value&&!tE.includes(ff)){$("ffin").value=iso;pegarTodo.aviso+=" La fecha de fin quedó el "+fd(iso)+" (día en que sale el vuelo de regreso), no el "+fd(ff)+" (día en que llega)."}}}
   return n}
-$("llenar").addEventListener("click",()=>{const antes=$("cliente").value.trim().toLowerCase();const n=pegarTodo($("pegar").value);if(n&&(pegarTodo.nuevo||$("cliente").value.trim().toLowerCase()!==antes))HIST.nueva();$("pmsg").textContent=n?"Listo: "+n+" campos llenados. "+(pegarTodo.precio?"Revisa el precio (casilla amarilla)":"Ahora escribe el precio (casilla amarilla)")+" y agrega las fotos."+(pegarTodo.aviso||"")+(pegarTodo.noConf.length?" Conti avisa: "+pegarTodo.noConf.join(" ")+" (no va en el PDF; complétalo).":""):"No encontré datos: pega el bloque completo.";render();
+$("llenar").addEventListener("click",()=>{const antes=$("cliente").value.trim().toLowerCase();const n=pegarTodo($("pegar").value);if(n&&(pegarTodo.nuevo||$("cliente").value.trim().toLowerCase()!==antes))HIST.nueva();$("pmsg").textContent=n?"Listo: "+n+" campos llenados. "+(pegarTodo.precio?"Revisa el precio (casilla amarilla)":"Ahora escribe el precio (casilla amarilla)")+" y agrega las fotos."+(pegarTodo.aviso||"")+(pegarTodo.noConf.length?" Conti avisa: "+pegarTodo.noConf.join(" ")+" (no va en el PDF; complétalo).":""):"No encontré datos: pega el bloque completo.";$("casomsg").style.display=pegarTodo.caso?"block":"none";$("casomsg").textContent=pegarTodo.caso||"";render();
   if(n){openVisible();const f=PRICE.map(k=>$(k)).find(e=>e&&e.offsetParent&&!e.value.trim());if(f){f.scrollIntoView({block:"center"});f.focus()}}});
 // al llenar o marcar un tipo, se abren las secciones que aplican para que nada quede escondido (sobre todo el precio)
 const PRICE=["it_pa","h1_padulto","cr_c1p","pd_pa","padulto","s_total"];
