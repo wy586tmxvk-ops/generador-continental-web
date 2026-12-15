@@ -1916,6 +1916,13 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
       if(/^(ESTADIAS?_\d|FECHAS?_(EN_)?(EL_)?(DEL_)?HOTEL|TRAMOS?(_DEL?)?(_HOTEL)?|NOCHES_EN_EL_HOTEL)$/.test(k)&&!strict){if(got.ESTADIAS){got.ESTADIAS+=" | "+m[2];cur=null;return}k="ESTADIAS"}
       if((k==="FECHAS"||PK[k])&&(!strict||m[1]===m[1].toUpperCase())){cur=k;got[k]=m[2];return}}
     if(cur)got[cur]+=(got[cur]?"\n":"")+l});
+  // el vuelo entre ciudades (IDA2) viene a veces solo en una opción (caso Familia Restrepo, 15 dic: Conti lo puso después de la Opción 2): se copia a las opciones que no lo traen
+  pegarTodo.ida2="";if(MODE==="cot"&&got.VUELOS){const L=got.VUELOS.split(/\n/),OP=/^\s*[•\-*]*\s*OPCI[OÓ]N\b/i,I2=/^\s*[•\-*]*\s*IDA\s*[-_]?\s*2\s*\|/i,st=[];L.forEach((l,i)=>{if(OP.test(l))st.push(i)});
+    if(st.length>=2){const B=st.map((x,k)=>[x,k+1<st.length?st[k+1]:L.length]),con=B.filter(([x,y])=>L.slice(x,y).some(l=>I2.test(l))),sin=B.filter(b=>!con.includes(b));
+      if(con.length&&sin.length){const fl=L.slice(con[0][0],con[0][1]).filter(l=>I2.test(l)),out=[];let k=0;
+        L.forEach((l,i)=>{const bl=B.find(([x,y])=>i>=x&&i<y);if(bl&&sin.includes(bl)){const fin=bl[1]-1;const lastIda=(()=>{let m=-1;for(let j=bl[0];j<bl[1];j++)if(/^\s*[•\-*]*\s*(IDA|ESPERA)\b/i.test(L[j]))m=j;return m})();
+            out.push(l);if(i===lastIda)fl.forEach(x=>out.push(x))}else if(bl&&con.includes(bl)&&i===con[0][0]&&false){out.push(l)}else if(bl&&con.includes(bl)&&I2.test(l)&&false){}else out.push(l)});
+        got.VUELOS=out.join("\n");pegarTodo.ida2=" Ojo: el vuelo entre ciudades venía solo en una opción; lo copié a las demás. Revísalo."}}}
   pegarTodo.ordAv="";if(got.VUELOS!==undefined){const V=got.VUELOS.split(/\n/),eqI=V.map((l,i)=>/^\s*EQUIPAJE\s*\|/i.test(l)?i:-1).filter(i=>i>=0),ult=V.map(x=>x.trim()).filter(Boolean).at(-1)||"";
     if(eqI.length===1&&/^\s*EQUIPAJE\s*\|/i.test(ult)&&V.filter(l=>OPC.test(l)).length>1&&!got.EQUIPAJE){got.EQUIPAJE=V[eqI[0]].replace(/^\s*EQUIPAJE\s*\|\s*/i,"");V.splice(eqI[0],1);got.VUELOS=V.join("\n")}
     if(MODE==="cot"){const r=ordenarVuelos(got.VUELOS,got.ORIGEN||"",got.DESTINO||"");got.VUELOS=r.txt;if(r.eq&&!(got.EQUIPAJE||"").trim())got.EQUIPAJE=r.eq;pegarTodo.ordAv=r.av.join("")}}
@@ -1995,7 +2002,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
   if(MODE==="cot"&&parseCats(got.CATEGORIAS||"").some(c=>c.pa))pegarTodo.precio=true;
 
   // destino = ciudad donde se duerme (donde llega el vuelo de ida), nunca la ciudad final de un vuelo de salida (ej. Madrid, no Beijing)
-  revisaCaso(got,has);pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"")+pegarTodo.extra;if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
+  revisaCaso(got,has);pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"")+pegarTodo.extra+(pegarTodo.ida2||"");if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
     if(stay&&fin&&!mismaCiudad(stay,fin)&&mismaCiudad(de,fin)&&!mismaCiudad(de,stay)){const u=$("h1_hubic").value,k=ciudadN(u).length?u.normalize("NFC").toLowerCase().indexOf(stay.toLowerCase()):-1;
       const nuevo=k>=0?u.slice(k).trim():stay;$("destino").value=nuevo;pegarTodo.aviso=" Ojo: cambié el destino de «"+de+"» a «"+nuevo+"»: el cliente duerme en "+stay+"; "+fin+" es solo a donde sigue el vuelo de salida."}}
   // fecha fin = día en que SALE el vuelo de regreso (no el día en que llega a otro lado, ej. Beijing el 22): así los días y noches cuadran
