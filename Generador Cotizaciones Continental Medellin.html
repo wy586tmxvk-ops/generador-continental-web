@@ -268,6 +268,7 @@ textarea{min-height:84px;resize:vertical;font-size:13.5px}
 .g6{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:6px;height:282px;margin-top:16px;border-radius:12px;overflow:hidden}
 .g6 div{background:#e8edf1 center/cover no-repeat}
 .card small{display:block;font-size:14px;font-weight:400;opacity:.9;margin-top:2px}
+.cmpv .ap{display:none}.cmpv .hh{font-size:20px}.cmpv .sg{padding:0 2px}.cmpv .esc{padding:3px 12px;font-size:12.5px;margin:1px 0}.cmpv .itl{margin-top:6px}.cmpv .ith{padding:6px 18px}.cmpv .itb{padding:3px 16px 4px}
 .itl{border-radius:14px;box-shadow:0 2px 6px rgba(27,42,69,.18);overflow:hidden;margin-top:10px;background:#fff}
 .ith{background:var(--tq);color:var(--nv);display:flex;justify-content:space-between;gap:16px;padding:10px 20px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;line-height:1.35}
 .ith span:last-child{text-align:right;flex:none}
@@ -931,17 +932,17 @@ function sync(){const t=k=>$("t_"+k).checked;const c=MODE==="cot",e=MODE==="emi"
 const esPrecio=x=>{const r=String(x).replace(/ni[ñn]os?|adultos?|por\s+persona|cop|\$|[\s.,'’:]/gi,"");return /^\d{4,}$/.test(r)};
 const OPC=/^[\s•\-*]*OPCI[OÓ]N(?:\s+DE\s+VUELO)?\s*(\d+)?\s*[:|.\-–]?\s*(.*)$/i;
 function parseVuelos(t){const L=String(t||"").split(/\n/);if(!L.some(l=>OPC.test(l)||/^[\s•\-*]*TARIFA\s*\d*\s*[|:]/i.test(l)))return Object.assign(parseVuelos1(t),{opts:[]});
-  const bl=[];let cur=null;const nueva=()=>{cur={nom:"",pa:"",pn:"",eq:"",tar:[],L:[]};bl.push(cur)};
+  const bl=[];let cur=null;const nueva=()=>{cur={nom:"",pa:"",pn:"",eq:"",nA:0,tar:[],L:[]};bl.push(cur)};
   L.forEach(raw=>{const m=raw.match(OPC);
     if(m){nueva();m[2].split("|").map(x=>x.trim()).filter(Boolean).forEach(x=>{const n=x.replace(/[^\d]/g,"");
-      if(esPrecio(x)){if(/ni[ñn]/i.test(x)||cur.pa)cur.pn=n;else cur.pa=n}else if(!cur.nom)cur.nom=x});return}
+      if(/^\d{1,2}\s*adultos?$/i.test(x)){cur.nA=+n;return}if(esPrecio(x)){if(/ni[ñn]/i.test(x)||cur.pa)cur.pn=n;else cur.pa=n}else if(!cur.nom)cur.nom=x});return}
     if(!cur)nueva();
     const e=raw.match(/^[\s•\-*]*EQUIPAJE\s*[|:]\s*(.*)$/i);if(e){cur.eq=e[1].trim();return}
     // varias tarifas en la misma opción (ej. con o sin maleta en bodega): "TARIFA | Morral y maleta de mano 10 kg | 3.139.000"
     const tf=raw.match(/^[\s•\-*]*TARIFA\s*\d*\s*[|:]\s*(.*)$/i);if(tf){const r={eq:"",pa:0,pn:0};tf[1].split("|").map(x=>x.trim()).filter(Boolean).forEach(x=>{const n=x.replace(/[^\d]/g,"");
       if(esPrecio(x)){if(/ni[ñn]/i.test(x)||r.pa)r.pn=+n;else r.pa=+n}else r.eq=r.eq?r.eq+" · "+x:x});cur.tar.push(r);return}
     cur.L.push(raw)});
-  const opts=bl.map(b=>Object.assign(parseVuelos1(b.L.join("\n")),{nom:b.nom,pa:b.pa,pn:b.pn,eq:b.eq,tar:b.tar})).filter(o=>o.IDA.length||o.IDA2.length||o.REGRESO.length);
+  const opts=bl.map(b=>Object.assign(parseVuelos1(b.L.join("\n")),{nom:b.nom,pa:b.pa,pn:b.pn,eq:b.eq,nA:b.nA,tar:b.tar})).filter(o=>o.IDA.length||o.IDA2.length||o.REGRESO.length);
   const v=opts[0]||parseVuelos1("");v.opts=opts.length>1||(opts.length===1&&(opts[0].tar.length||opts[0].pa))?opts:[];return v}
 // nombre de una opción de vuelo cuando la asesora no escribe uno: la aerolínea y las escalas de la ida (ej. "Avianca · 1 escala en Bogotá")
 function nomPartes(o){const fl=[...o.IDA,...o.IDA2,...o.REGRESO,...o.REGRESO2].filter(x=>!x.wait);const al=[...new Set(fl.map(x=>air(x.vuelo)).filter(Boolean))].join(" + ");
@@ -989,9 +990,13 @@ function viajeV(o,y){const I=o.IDA.filter(x=>!x.wait),R=[...o.REGRESO,...o.IDA2]
   if(t1===null)return{r:f(t0),dias:0,n:0};const dias=Math.round((t1-t0)/864e5)+1,n=Math.max(0,Math.round((t1-lleg)/864e5));
   const D0=new Date(t0),D1=new Date(t1);const r=D0.getUTCFullYear()===D1.getUTCFullYear()?(D0.getUTCMonth()===D1.getUTCMonth()?D0.getUTCDate():D0.getUTCDate()+" "+MES[D0.getUTCMonth()])+" – "+f(t1):f(t0)+" – "+f(t1);
   return{r,dias,n,txt:dias+" días · "+n+" noche"+(n==1?"":"s")+" en destino"}}
+const eqIg=VO=>{const q=new Set(VO.flatMap(o=>tarsDe(o,"").map(r=>r.eq)));return q.size===1?[...q][0]||"":""};
 const tarsDe=(o,eqG)=>o.tar&&o.tar.length?o.tar:[{eq:o.eq||eqG,pa:o.pa2,pn:o.pn2}];
-const vueloOpcHTML=(o,ni,n2,eqG,ad,y)=>{const p=titV(o);return `<div class="voh2"><span class="vn">Opción ${o.n}</span>${p.t?`<b>${esc(p.t)}</b>`:""}${p.s?`<small>${esc(p.s)}</small>`:""}</div>`
-  +vuelosHTML(o,n2)};
+const LET=n=>String.fromCharCode(64+(+n||1));
+const vueloOpcHTML=(o,ni,n2,eqG,ad,y)=>{const p=titV(o);const hd=`<div class="voh2"><span class="vn">Opción ${LET(o.n)}</span>${p.t?`<b>${esc(p.t)}</b>`:""}${p.s?`<small>${esc(p.s)}</small>`:""}</div>`;
+  const nf=[...o.IDA,...o.IDA2,...o.REGRESO,...o.REGRESO2].filter(x=>!x.wait).length;
+  if(nf>=5)return hd+`<div class="cmpv">${vuelosHTML(o,n2)}</div>`;
+  return hd+vuelosHTML(o,n2)};
 // fechas del hotel escritas a mano o por Conti en otro formato (20 feb a 24 feb 2027, 20 al 24 de febrero, 20/02/2027): se pasan a 2027-02-20 (caso de Sara, 11 dic)
 let ANIO_T="";const MESL={ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7,ago:8,sep:9,set:9,oct:10,nov:11,dic:12};
 const isoEs=s=>{s=String(s||"");const p2=n=>String(n).padStart(2,"0");const RM="(ene|feb|mar|abr|may|jun|jul|ago|sep|set|oct|nov|dic)[a-zñ]*\\.?";const y0=(s.match(/\b(20\d{2})\b/)||[])[1]||ANIO_T||String(new Date().getFullYear());
@@ -1061,7 +1066,7 @@ function unirEquipaje(a,b){a=String(a||"").trim();b=String(b||"").trim();if(!a||
 // fechas de los vuelos ("Dom 7 mar 2027", "Mar. 15 dic. 2026", "21/03/2027") → días entre dos vuelos (null si no se entiende)
 function fechaVuelo(s,y0){s=String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return Date.UTC(+m[3],+m[2]-1,+m[1]);
   m=s.match(/(\d{1,2})\s*(?:de\s+)?([a-z]{3})[a-z]*\.?\s*(?:de\s+)?(\d{4})?/);if(!m)return null;const k=MES.indexOf(m[2]);if(k<0)return null;const y=+(m[3]||y0||0);if(!y)return null;return Date.UTC(y,k,+m[1])}
-function diasEntre(a,b){const ya=(String(a).match(/\d{4}/)||[])[0],yb=(String(b).match(/\d{4}/)||[])[0];const x=fechaVuelo(a,yb),y=fechaVuelo(b,ya||yb);return x===null||y===null?null:Math.round((y-x)/864e5)}
+function diasEntre(a,b){const ya=(String(a).match(/\d{4}/)||[])[0],yb=(String(b).match(/\d{4}/)||[])[0];const x=fechaVuelo(a,yb||"2000"),y=fechaVuelo(b,ya||yb||"2000");return x===null||y===null?null:Math.round((y-x)/864e5)}
 const ciudadN=s=>String(s||"").split(",")[0].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\(.*?\)/g,"").trim();
 const mismaCiudad=(a,b)=>{a=ciudadN(a);b=ciudadN(b);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a))};
 // ciudad donde se duerme = donde llega el vuelo de ida; ciudad final = donde termina el último vuelo de salida
@@ -1086,14 +1091,15 @@ function legHTML(name,segs,rg){
   const tot=segs.reduce((n,s)=>n+(s.wait?mins(s.wait.replace(/(\d+)\s*min/,"$1m")):mins(s.dur)),0);
   const left=[name,a.fecha,(a.aci||a.ac)+" – "+(z.bci||z.bc)].filter(Boolean).join(" · ");
   const sE=fl.length===1&&!segs.some(x=>x.wait)?fl[0].esc:"";const nE=sE?(/directo/i.test(sE)?0:+((sE.match(/(\d+)\s*escala/i)||[0,1])[1])):nes;
-  const right=(nE?nE+" escala"+(nE>1?"s":""):"Vuelo directo")+(tot?" · Duración total "+hm(tot):"");
+  const right=(nE?nE+" escala"+(nE>1?"s":""):"Vuelo directo")+(tot&&fl.every(x=>mins(x.dur)>0)?" · Duración total "+hm(tot):"");
   return `<div class="itl ${rg?"rg":""}"><div class="ith"><span>${esc(left)}</span><span>${esc(right)}</span></div><div class="itb">`+segs.map(s=>{
     if(s.wait){const m=s.wait.match(/en\s+([^(]+)/i);const city=m?m[1].trim():"";const tm=s.wait.replace(/\s*en\s+.*$/i,"").trim();const cam=/cambio/i.test(s.wait);
       const prev=segs[segs.indexOf(s)-1]||{};const ap=APT[prev.bc]||"";
       return `<div class="esc">${IC.clock}<span><b>Escala${city?" en "+esc(city):""}</b>${ap?" · "+esc(ap):""} · <b class="tl">${esc(tm)} de espera</b>${cam?" · <b>Cambio de avión</b>":""}</span></div>`}
+    const mo=String(s.vuelo||"").match(/\s*\(?\s*operado\s+por\s+([^)]+?)\s*\)?\s*$/i),opx=mo?mo[1]:"";if(mo)s={...s,vuelo:s.vuelo.slice(0,mo.index).trim()};
     const al=/^[A-Z0-9]{2}\s?\d{1,4}\b/.test(s.vuelo||"")?air(s.vuelo):"";
     return `<div class="sg"><div><div class="hh">${esc(s.at)}</div><div class="cc">${esc(s.ac)} · ${esc(s.aci)}</div><div class="ap">${esc(APT[s.ac]||"")}</div></div>
-      <div class="mm"><div class="fn">${esc(s.vuelo)}${al?" · "+esc(al):""}</div><div class="ln"><i></i>${PLN}<i></i></div><div class="du">${esc(hm(mins(s.dur))||s.dur)}</div>${s.esc&&!/directo/i.test(s.esc)?`<div class="op">${esc(s.esc)}</div>`:(al?`<div class="op">Operado por ${esc(al)}</div>`:"")}</div>
+      <div class="mm"><div class="fn">${esc(s.vuelo)}${al?" · "+esc(al):""}</div><div class="ln"><i></i>${PLN}<i></i></div><div class="du">${mins(s.dur)>0?esc(hm(mins(s.dur))):esc(s.dur||"")}</div>${s.esc&&!/directo/i.test(s.esc)?`<div class="op">${esc(s.esc)}</div>`:(opx?`<div class="op">Operado por ${esc(opx)}</div>`:al?`<div class="op">Operado por ${esc(al)}</div>`:"")}</div>
       <div class="r"><div class="hh">${esc(s.bt)}${s.p1?'<sup style="font-size:.5em;margin-left:2px">+1</sup>':""}</div><div class="cc">${esc(s.bc)} · ${esc(s.bci)}</div><div class="ap">${esc(APT[s.bc]||"")}</div></div></div>`+(s.esc&&!/directo/i.test(s.esc)&&sE?`<div class="esc">${IC.clock}<span><b>Vuelo con ${esc(s.esc.replace(/^con\s+/i,""))}</b>${tot?" · <b class=\"tl\">Duración total "+esc(hm(tot))+"</b>":""}</span></div>`:"")}).join("")+`</div></div>`;
 }
 
@@ -1208,7 +1214,7 @@ function render(){
   const fechasMal=!!(d.fini&&d.ffin&&d.ffin<d.fini);if(fechasMal)d.ffin="";
   if(T.circuito&&d.fini&&!d.ffin){const nd=parseDias(d.it_dias).length;if(nd>1){const t=new Date(d.fini+"T12:00:00");t.setDate(t.getDate()+nd-1);d.ffin=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0")}}
   const noches=d.fini&&d.ffin?Math.round((new Date(d.ffin)-new Date(d.fini))/864e5):0;
-  const pax=(ad?ad+" adulto"+(ad==1?"":"s"):"")+(ni?(ad?" y ":"")+ni+" niño"+(ni==1?"":"s"):"");
+  let pax=(ad?ad+" adulto"+(ad==1?"":"s"):"")+(ni?(ad?" y ":"")+ni+" niño"+(ni==1?"":"s"):"");
   const range=(()=>{if(!d.fini)return"";if(!d.ffin||d.ffin===d.fini)return fd(d.fini);const [y1,m1,d1]=d.fini.split("-").map(Number),[y2,m2,d2]=d.ffin.split("-").map(Number);return (m1==m2&&y1==y2)?d1+" – "+d2+" "+MES[m2-1]+" "+y2:d1+" "+MES[m1-1]+" – "+fd(d.ffin)})();
   let dur=noches?(noches+1)+" días · "+noches+" noche"+(noches==1?"":"s"):(d.fini?"1 día":"—");
   const hoy=new Date(),fh=String(hoy.getDate()).padStart(2,"0")+"/"+String(hoy.getMonth()+1).padStart(2,"0")+"/"+hoy.getFullYear();
@@ -1221,7 +1227,7 @@ function render(){
   {const fx=iso=>{if(!iso)return "";const t=new Date(iso+"T12:00:00");return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][t.getDay()]+" "+t.getDate()+" "+MES[t.getMonth()]+" "+t.getFullYear()};
    const vs=[v,...(v.opts||[])];let sf=false,pu=false;vs.forEach(o=>{if(!o.sinFecha)return;sf=true;[["IDA",d.fini],["REGRESO",d.ffin]].forEach(([k,iso])=>(o[k]||[]).forEach(x=>{if(!x.wait&&!x.fecha&&iso){x.fecha=fx(iso);pu=true}}))});
    if(sf)warn.push(pu?"Los vuelos llegaron sin fecha: puse la fecha de inicio en la ida y la fecha fin en el regreso. Revísalas (si un vuelo llega al día siguiente, corrígelo en Vuelos).":"Los vuelos llegaron sin fecha: escribe las fechas del viaje para que salgan en el itinerario.")}
-  const VO=T.vuelos?opcVuelo(d,v):[],VOn=VO.length>1||VO.length===1,VOt=VOn&&VO[0].tarifa,VOL=VOt?"Tarifa ":"Opción ",VOeq=VOn&&VO.some(o=>o.eq||(o.tar&&o.tar.length)),eqG=VOeq?d.equipaje.trim():"",eqUno=VO.length===1&&tarsDe(VO[0],"").length===1?(tarsDe(VO[0],"")[0].eq||d.equipaje):"";
+  const VO=T.vuelos?opcVuelo(d,v):[],VOn=VO.length>1||VO.length===1,VOt=VOn&&VO[0].tarifa,VOL=VOt?"Tarifa ":"Opción ",VOeq=VOn&&VO.some(o=>o.eq||(o.tar&&o.tar.length)),eqG=VOeq?d.equipaje.trim():"",VOpax=(VOn&&new Set(VO.map(o=>o.nA||ad)).size>1)?(pax=VO.map(o=>"Opción "+LET(o.n)+": "+(o.nA||ad)+" adulto"+((o.nA||ad)==1?"":"s")+(ni?" y "+ni+" niño"+(ni==1?"":"s"):"")).join(" · ")):"",eqUno=VO.length===1&&tarsDe(VO[0],"").length===1?(tarsDe(VO[0],"")[0].eq||d.equipaje):"";
   // solo tiquetes: fechas y duración salen de las fechas de los vuelos; si las opciones tienen fechas distintas, la portada dice "Según la opción"
   let rangeV="";if(T.vuelos&&!T.hotel&&!T.circuito&&!T.crucero&&!T.pasadia){const vs=(VOn&&!VOt?VO:[v]).map(o=>viajeV(o,(d.fini||"").slice(0,4))).filter(x=>x);
     // solo ida o solo regreso con opciones de distinta fecha (caso César Paz, 11 dic): las fechas también salen de los vuelos
@@ -1346,8 +1352,8 @@ function render(){
   const items=[];
   // viaje que empieza en la ciudad del primer hotel (ej. sale de Lima, Lima y Cusco): los vuelos son internos (Sara, caso Jessica)
   const VINT=T.multi&&T.vuelos&&idaEntre(v,hoteles);
-  if(T.vuelos)items.push([QI.vuelos,(VINT?planVuelos(v).replace(/^Vuelos\b/,"Vuelos internos"):planVuelos(v))+(VOn&&!VOt?", en la opción de vuelo que elijas":"")]);
-  if(eqUno){if(equipPlan(eqUno))items.push([QI.bag,equipPlan(eqUno)])}else if(VOeq)items.push([QI.bag,VOt||VO.some(o=>o.tar&&o.tar.length>1)?"Equipaje según la tarifa que elijas":"Equipaje según la opción de vuelo"]);else if(T.vuelos&&equipPlan(d.equipaje))items.push([QI.bag,equipPlan(d.equipaje)]);
+  if(T.vuelos)items.push([QI.vuelos,(VINT?planVuelos(v).replace(/^Vuelos\b/,"Vuelos internos"):(VOn&&!VOt&&new Set(VO.map(o=>(o.IDA.find(x=>!x.wait)||{}).ac)).size>1?"Vuelos ida y regreso":planVuelos(v)))+(VOn&&!VOt?", en la opción de vuelo que elijas":"")]);
+  if(eqUno){if(equipPlan(eqUno))items.push([QI.bag,equipPlan(eqUno)])}else if(VOeq&&eqIg(VO)&&equipPlan(eqIg(VO)))items.push([QI.bag,equipPlan(eqIg(VO))]);else if(VOeq)items.push([QI.bag,VOt||VO.some(o=>o.tar&&o.tar.length>1)?"Equipaje según la tarifa que elijas":"Equipaje según la opción de vuelo"]);else if(T.vuelos&&equipPlan(d.equipaje))items.push([QI.bag,equipPlan(d.equipaje)]);
   if(soloTiq)items.push([QI.ok,"El check-in lo realizamos nosotros"]);
   const CIU=T.multi?ciudadesHoteles(hoteles,v,d.destino):hoteles.map(h=>ciudadDe(h.hubic,d.destino));
   if(T.multi&&CT)hoteles.forEach((h,i)=>{if(h.n||CIU[i])items.push([QI.hotel,(h.n?h.n+" noche"+(h.n==1?"":"s")+" en ":"Hotel en ")+(CIU[i]||"destino "+(i+1))+", en el hotel de la categoría que elijas"])});
@@ -1494,10 +1500,10 @@ function render(){
       s.d.slice(1).forEach(x=>B.push({c:"gk",h:hDay(x,L(x))}))});
     const ops=[];DS.forEach(x=>x.a.forEach(a=>{if(/^opcional/i.test(a))ops.push([x.n,a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"")])}));
     if(ops.length)B.push({c:"isec",h:`<div class="opsb"><b>Actividades opcionales · con costo adicional, se pagan aparte</b>${ops.map(([n,t])=>`<div><em>Día ${n}</em><span>${esc(t)}</span></div>`).join("")}</div>`});
-    if(T.vuelos&&v.IDA.length){if(VOn&&!VOt){VO.forEach((o,i)=>B.push({c:"isec",h:vueloOpcHTML(o,ni,"Ida",eqG,ad,(d.fini||"").slice(0,4))}))}else if(VOt)B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`});else B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`})}
+    if(T.vuelos&&v.IDA.length){if(VOn&&!VOt){VO.forEach((o,i)=>[].concat(vueloOpcHTML(o,ni,"Ida",eqG,ad,(d.fini||"").slice(0,4))).forEach(h=>B.push({c:"isec",h})))}else if(VOt)B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`});else B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`})}
     const its=[];
-    if(T.vuelos)its.push([QI.vuelos,planVuelos(v)+(VOn&&!VOt?", en la opción de vuelo que elijas":"")]);
-    if(eqUno){if(equipPlan(eqUno))its.push([QI.bag,equipPlan(eqUno)])}else if(VOeq)its.push([QI.bag,VOt?"Equipaje según la tarifa que elijas":"Equipaje según la opción de vuelo"]);else if(T.vuelos&&equipPlan(d.equipaje))its.push([QI.bag,equipPlan(d.equipaje)]);
+    if(T.vuelos)its.push([QI.vuelos,(VOn&&!VOt&&new Set(VO.map(o=>(o.IDA.find(x=>!x.wait)||{}).ac)).size>1?"Vuelos ida y regreso":planVuelos(v))+(VOn&&!VOt?", en la opción de vuelo que elijas":"")]);
+    if(eqUno){if(equipPlan(eqUno))its.push([QI.bag,equipPlan(eqUno)])}else if(VOeq&&eqIg(VO)&&equipPlan(eqIg(VO)))its.push([QI.bag,equipPlan(eqIg(VO))]);else if(VOeq)its.push([QI.bag,VOt?"Equipaje según la tarifa que elijas":"Equipaje según la opción de vuelo"]);else if(T.vuelos&&equipPlan(d.equipaje))its.push([QI.bag,equipPlan(d.equipaje)]);
     // noches de hotel: sin contar las noches a bordo del avión; ciudades: solo donde se duerme
     const hasTr=secs.some(s=>s.tr),nh=stops.reduce((a,s)=>a+s.nights,0),alojN=hasTr&&nh?nh:totN,nCity=stops.filter(s=>s.nights>0).length||stops.length;
     if(alojN)its.push([QI.hotel,nn(alojN)+" de alojamiento"+(nCity>1?" en "+nCity+" ciudades":"")+(d.it_acom?" · "+d.it_acom:"")]);
@@ -1612,7 +1618,7 @@ function render(){
     ${ad?`<div class="rw"><span>Tarifa por adulto</span><span class="hl">${copQ(pa)}</span></div>`:""}${ni?`<div class="rw"><span>Tarifa por niño</span><span class="hl">${copQ(pnn)}</span></div>`:""}
     <div class="tt"><span>Total</span><span class="hl">${copQ(pa*ad+pnn*ni)}</span></div></div></div>`;
   const voRows=VOt&&VO.length>1?[VO.map(o=>({eq:o.eq||o.nom,pa:o.pa2,pn:o.pn2}))]:VO.map(o=>tarsDe(o,VO.length===1?d.equipaje.trim():eqG)),voKs=bagKs(voRows.flat());
-  const voCards=()=>voRows.map((ts,i)=>{const o=VO[i],p=titV(VOt&&VO.length>1?Object.assign({},o,{nom2:""}):o);return ivTar(VO.length>1&&!VOt?"Opción "+o.n+(p.t?" · "+p.t:""):p.t||"Tus tiquetes",p.s,ad,ni,ts,voKs)});
+  const voCards=()=>voRows.map((ts,i)=>{const o=VO[i],p=titV(VOt&&VO.length>1?Object.assign({},o,{nom2:""}):o);return ivTar(VO.length>1&&!VOt?"Opción "+LET(o.n)+(p.t?" · "+p.t:""):p.t||"Tus tiquetes",p.s,o.nA||ad,ni,ts,voKs)});
   const voSub=(VOt?(voRows[0].length>1?"según la tarifa que elijas":""):"según la opción de vuelo"+(voRows.some(r=>r.length>1)?" y la tarifa":"")+" que elijas");
   const voIntro=t=>`<p class="vsub">${(ni&&voRows.flat().some(r=>r.pn)?"Valores por persona":voRows.flat().length>1?"Valores por adulto":"Valor por adulto")+(voSub?" "+voSub:"")+t}.</p>`;
   const dbl=!ni&&hoteles.length&&hoteles.every(h=>/doble/i.test(h.acom+" "+h.acomsub));
@@ -1635,7 +1641,7 @@ function render(){
   // bloques que se acomodan solos: se llena cada página antes de abrir otra
   const blocks=[];let planAntes=false;
   if(T.vuelos){const y0=(d.fini||"").slice(0,4);if(VOt)blocks.push(`<p class="h2">Itinerario de vuelo${VINT?"s internos":""}</p>${vuelosHTML(v,T.multi?"Entre destinos":"Salida")}`);
-    else if(VOn)VO.forEach(o=>blocks.push(vueloOpcHTML(o,ni,T.multi?"Entre destinos":"Salida",eqG,ad,y0)));
+    else if(VOn)VO.forEach(o=>[].concat(vueloOpcHTML(o,ni,T.multi?"Entre destinos":"Salida",eqG,ad,y0)).forEach(h=>blocks.push(h)));
     else blocks.push(`<p class="h2">Itinerario de vuelo${VINT?"s internos":""}</p>${vuelosHTML(v,T.multi?"Entre destinos":"Salida")}`)}
   if(svc.length){const tt=`<p class="h2">${svc.length>1?"Tus tours":"Tu tour"}</p>`;
     // si todos los tours caben juntos en una página, van juntos (hasta 4 cortos); si no, cada tour se acomoda solo
@@ -1925,6 +1931,17 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
     if(nuevo){pegarTodo.nuevo=true;fotos=emptyF();load(BLANK);paint();$("notas").value=NOTA_DEF;$("docreq").value=""}
     if(got.NOTAS)got.NOTAS=String(got.NOTAS).split(/\n/).filter(x=>!/^[\s•\-*]*traslados?\b/i.test(x)).join("\n");
     if(got.NOTAS&&got.NOTAS.trim()){const base=$("notas").value.trim();got.NOTAS=base.includes(got.NOTAS.trim())?base:(base?base+"\n":"")+got.NOTAS.trim()}}
+  // ADULTOS con una cifra por opción ("1 (opción 1) · 2 (opción 2)"): la cifra de cada opción pasa al encabezado de su OPCIÓN y ADULTOS queda con el primer número (15 dic, caso Londres/Madrid: sin número no salían los valores)
+  if(got.ADULTOS!==undefined&&/\D/.test(String(got.ADULTOS).trim())){const A=String(got.ADULTOS);
+    if(got.VUELOS)[...A.matchAll(/(\d+)\s*(?:adultos?\s*)?\(\s*opci[oó]n\s*(\d)\s*\)/gi)].forEach(m=>{got.VUELOS=got.VUELOS.split(/\n/).map(l=>{const h=l.match(/^(\s*[•\-*]*\s*OPCI[OÓ]N\s*)(\d)\b/i);return h&&h[2]===m[2]&&!/\d+\s*adultos?/i.test(l)?l.replace(/\s*\|?\s*$/,"")+" | "+m[1]+" adulto"+(+m[1]>1?"s":""):l}).join("\n")});
+    const n=A.match(/\d+/);got.ADULTOS=n?n[0]:""}
+  // sin FECHAS (Conti la omitió, caso Camila 15 dic): se toman de los vuelos; si no traen año, el de la próxima vez que llega esa fecha. Siempre se avisa
+  pegarTodo.extra="";if(MODE==="cot"){
+    if(got.ORIGEN&&/\(\s*opci[oó]n\s*\d\s*\)/i.test(got.ORIGEN))got.ORIGEN=got.ORIGEN.replace(/\s*\(\s*opci[oó]n\s*\d\s*\)/gi,"");
+    if(!/\d{4}-\d{2}-\d{2}/.test(got.FECHAS||"")&&got.VUELOS){const ds=t=>String(got.VUELOS).split(/\n/).filter(l=>new RegExp("^\\s*[•\\-*]*\\s*"+t+"\\s*\\|","i").test(l)).map(l=>{const f=(l.split("|")[1]||"");const y=f.match(/\b(20\d\d)\b/);const m=f.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/(\d{1,2})\s*(?:de\s+)?([a-z]{3})/);const k=m?MES.indexOf(m[2]):-1;if(k<0)return null;let Y=y?+y[1]:null;if(!Y){const h=new Date();Y=h.getFullYear();if(Date.UTC(Y,k,+m[1])<h.getTime())Y++}return Date.UTC(Y,k,+m[1])}).filter(x=>x!==null);
+      const I=ds("IDA"),R=ds("REGRESO"),iso=t=>new Date(t).toISOString().slice(0,10);
+      if(I.length&&R.length){got.FECHAS=iso(I[0])+" a "+iso(R[0]);pegarTodo.extra+=" No venían FECHAS: las tomé de los vuelos ("+iso(I[0])+" a "+iso(R[0])+"). Revísalas."}}
+    if(!(got.CLIENTE||"").trim()&&!$("cliente").value.trim())pegarTodo.extra+=" Falta el nombre de la clienta (CLIENTE)."}
   Object.keys(got).forEach(k=>{if(k==="FECHAS"){const d=got[k].match(/\d{4}-\d{2}-\d{2}/g)||[];if(d[0])set("fini",d[0]);
       // una sola fecha: la fecha fin sale del número de días del circuito; si no hay días, queda vacía (nunca la de la cotización anterior)
       let fin=d[1]||"";const nd=Math.max(0,...[...String(got.DIAS||"").matchAll(/^[-•*\s]*D[IÍií][Aa][Ss]?\s*(\d+)(?:\s*(?:[-–—]|al?)\s*(\d+))?/gm)].map(m=>+(m[2]||m[1])));
@@ -1980,7 +1997,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
   if(MODE==="cot"&&parseCats(got.CATEGORIAS||"").some(c=>c.pa))pegarTodo.precio=true;
 
   // destino = ciudad donde se duerme (donde llega el vuelo de ida), nunca la ciudad final de un vuelo de salida (ej. Madrid, no Beijing)
-  revisaCaso(got,has);pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"");if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
+  revisaCaso(got,has);pegarTodo.aviso=pegarTodo.conv+(pegarTodo.ordAv||"")+pegarTodo.extra;if(MODE==="cot"&&has("VUELOS")&&!$("t_circuito").checked&&!$("t_crucero").checked){const v=parseVuelos($("vuelos").value),stay=llegadaIda(v),fin=finSalida(v),de=$("destino").value;
     if(stay&&fin&&!mismaCiudad(stay,fin)&&mismaCiudad(de,fin)&&!mismaCiudad(de,stay)){const u=$("h1_hubic").value,k=ciudadN(u).length?u.normalize("NFC").toLowerCase().indexOf(stay.toLowerCase()):-1;
       const nuevo=k>=0?u.slice(k).trim():stay;$("destino").value=nuevo;pegarTodo.aviso=" Ojo: cambié el destino de «"+de+"» a «"+nuevo+"»: el cliente duerme en "+stay+"; "+fin+" es solo a donde sigue el vuelo de salida."}}
   // fecha fin = día en que SALE el vuelo de regreso (no el día en que llega a otro lado, ej. Beijing el 22): así los días y noches cuadran
