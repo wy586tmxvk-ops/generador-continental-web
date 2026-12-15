@@ -679,10 +679,8 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
   </div></details>
 
   <details id="s-vuelos"><summary>Vuelos</summary><div class="sec">
-    <p class="hint">Pega lo que te devuelve Conti lector. Una línea por vuelo: <b>IDA o REGRESO | fecha | vuelo | ciudad salida | código y hora | ciudad llegada | código y hora | duración</b>. Escala: <b>ESPERA | texto</b>. Si solo sabes el resumen (sin cada tramo), una línea con la escala al final: <b>IDA | fecha | vuelo | Cali | CLO 07:10 | Cancún | CUN 15:20 | 8h 10m | 1 escala en Bogotá</b>.</p>
     <textarea id="vuelos" style="min-height:150px"></textarea>
-    <p class="hint" data-only="cot">¿Varias opciones de vuelo? Escribe una línea <b>OPCIÓN 1</b> antes de los vuelos de la primera, <b>OPCIÓN 2</b> antes de los de la segunda, y así (hasta 4). Si una opción tiene varias tarifas (ej. con o sin maleta en bodega), debajo de sus vuelos una línea por tarifa: <b>TARIFA | equipaje | valor</b>. Si el equipaje cambia según la opción, ponlo debajo de sus vuelos: <b>EQUIPAJE | texto</b>.</p>
-    <div id="vopts" data-only="cot" hidden><p class="hint">Valor por persona de cada opción de vuelo. El nombre es opcional: si lo dejas vacío sale la aerolínea y las escalas.</p>
+    <div id="vopts" data-only="cot" hidden>
       <div class="three" id="vo1"><label>Opción 1 · nombre<input id="vo1_n"></label><label>Valor por adulto<input id="vo1_pa" inputmode="numeric"></label><label>Valor por niño<input id="vo1_pn" inputmode="numeric"></label></div>
       <div class="three" id="vo2"><label>Opción 2 · nombre<input id="vo2_n"></label><label>Valor por adulto<input id="vo2_pa" inputmode="numeric"></label><label>Valor por niño<input id="vo2_pn" inputmode="numeric"></label></div>
       <div class="three" id="vo3"><label>Opción 3 · nombre<input id="vo3_n"></label><label>Valor por adulto<input id="vo3_pa" inputmode="numeric"></label><label>Valor por niño<input id="vo3_pn" inputmode="numeric"></label></div>
@@ -991,7 +989,7 @@ function viajeV(o,y){const I=o.IDA.filter(x=>!x.wait),R=[...o.REGRESO,...o.IDA2]
   const D0=new Date(t0),D1=new Date(t1);const r=D0.getUTCFullYear()===D1.getUTCFullYear()?(D0.getUTCMonth()===D1.getUTCMonth()?D0.getUTCDate():D0.getUTCDate()+" "+MES[D0.getUTCMonth()])+" – "+f(t1):f(t0)+" – "+f(t1);
   return{r,dias,n,txt:dias+" días · "+n+" noche"+(n==1?"":"s")+" en destino"}}
 const eqIg=VO=>{const q=new Set(VO.flatMap(o=>tarsDe(o,"").map(r=>r.eq)));return q.size===1?[...q][0]||"":""};
-const tarsDe=(o,eqG)=>o.tar&&o.tar.length?o.tar:[{eq:o.eq||eqG,pa:o.pa2,pn:o.pn2}];
+const tarsDe=(o,eqG)=>o.tar&&o.tar.length===1&&o.pa2?[Object.assign({},o.tar[0],{pa:o.pa2,pn:o.pn2||o.tar[0].pn})]:o.tar&&o.tar.length?o.tar:[{eq:o.eq||eqG,pa:o.pa2,pn:o.pn2}];
 const LET=n=>String.fromCharCode(64+(+n||1));
 const vueloOpcHTML=(o,ni,n2,eqG,ad,y)=>{const p=titV(o);const hd=`<div class="voh2"><span class="vn">Opción ${LET(o.n)}</span>${p.t?`<b>${esc(p.t)}</b>`:""}${p.s?`<small>${esc(p.s)}</small>`:""}</div>`;
   const nf=[...o.IDA,...o.IDA2,...o.REGRESO,...o.REGRESO2].filter(x=>!x.wait).length;
@@ -1950,7 +1948,7 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
     let v=got[k];if(PK[k]==="@multi"||PK[k]==="@caso")return;if(PK[k]==="@cam"){lines(v).slice(0,4).forEach((x,i)=>set("cr_c"+(i+1)+"n",x));return}
     if(/^ALIMENTACION\d?$|^HOTELES$/.test(k))v=String(v).split(/\n/).map(limpiaAlim).join("\n");if(/OFRECE/.test(k))v=v.split(/\s*[|;]\s*|\n/).map(x=>x.trim()).filter(Boolean).join("\n");set(PK[k],v)});
   const has=k=>got[k]&&got[k].trim();
-  if(MODE==="cot"&&has("VUELOS"))parseVuelos($("vuelos").value).opts.slice(0,4).forEach((o,i)=>{const k="vo"+(i+1);if(o.pa)set(k+"_pa",fmtMil(o.pa));if(o.pn)set(k+"_pn",fmtMil(o.pn))});
+  if(MODE==="cot"&&has("VUELOS"))parseVuelos($("vuelos").value).opts.slice(0,4).forEach((o,i)=>{const k="vo"+(i+1);{if(o.nom)set(k+"_n",o.nom);const t1=o.tar&&o.tar.length===1?o.tar[0]:{},pa=o.pa||t1.pa,pn=o.pn||t1.pn;if(pa)set(k+"_pa",fmtMil(pa));if(pn)set(k+"_pn",fmtMil(pn))}});
   // categorías sin HOTEL / HOTEL2: los hoteles de la primera categoría van en cada destino
   if(MODE==="cot"&&has("CATEGORIAS")){const K=parseCats(got.CATEGORIAS);if(K[0])K[0].h.slice(0,2).forEach((x,j)=>{const p="h"+(j+1)+"_";if(x.name&&!$(p+"hotel").value.trim()){set(p+"hotel",x.name);if(x.st)set(p+"estrellas",x.st)}});if(!has("HOTEL2")&&K[0]&&K[0].h.length>1){got.HOTEL2=K[0].h[1].name;got.HOTEL=got.HOTEL||K[0].h[0].name}}
   $("t_hotel").checked=!!has("HOTEL");
