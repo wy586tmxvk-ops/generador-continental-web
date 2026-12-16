@@ -1273,7 +1273,9 @@ function render(){
   // hotel en tramos separados con una sola tarifa: las noches son la suma de los tramos, no las de todo el viaje
   hoteles.forEach(h=>{h.tr=tramosDe(h.estadias)});const TR=!T.circuito&&hoteles.length&&hoteles[0].tr.length?hoteles[0].tr:null;
   // portada: las fechas son las de cada tramo (Sara, 10 dic: «las fechas deben quedar según los rangos») y la duración, las noches de hotel
-  if(TR&&!T.multi){hN=TR.reduce((a,x)=>a+Math.max(0,x.n),0);dur=hN+" noche"+(hN==1?"":"s")+" de hotel";
+  const OPH=!T.multi&&hoteles.length>1&&hoteles.every(h=>h.tr.length);
+  if(OPH){const ns=hoteles.map(h=>h.tr.reduce((a,x)=>a+Math.max(0,x.n),0));dur=(noches+1)+" días · hotel de "+[...new Set(ns)].sort((a,b)=>a-b).join(" o ")+" noches"}
+  if(TR&&!T.multi&&!OPH){hN=TR.reduce((a,x)=>a+Math.max(0,x.n),0);dur=hN+" noche"+(hN==1?"":"s")+" de hotel";
     const rg=TR.map((x,j)=>{const [y1,m1,d1]=x.a.split("-").map(Number),[y2,m2,d2]=x.b.split("-").map(Number),y=j==TR.length-1||y2!=+TR[j+1].b.slice(0,4)?" "+y2:"";return m1==m2?d1+"–"+d2+" "+MES[m2-1]+y:d1+" "+MES[m1-1]+" – "+d2+" "+MES[m2-1]+y});
     rangeV=rg.length>1?rg.slice(0,-1).join(", ")+" y "+rg.at(-1):rg[0]}
   const names={circuito:"Itinerario día a día",crucero:"Crucero",pasadia:"Pasadía",hotel:T.multi?"Hoteles en 2 destinos"+(CT?" · "+CATS.length+" categorías":""):T.dos?(hoteles.length>3?"Cuatro":hoteles.length>2?"Tres":"Dos")+" opciones de hotel":"Hotel",vuelos:"Tiquetes",traslados:"Traslados",asistencia:"Asistencia médica",tours:tours.length>1?"Tours":"Tour"};
@@ -1365,7 +1367,7 @@ function render(){
    asistencia:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E8F86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z"/><path d="M12 9v5M9.5 11.5h5"/></svg>',
    hotel:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E8F86" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V8"/><path d="M3 14h18v4"/><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>',
    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="#0E8F86" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
-  const items=[];
+  const items=[];let hIdx=-1;
   // viaje que empieza en la ciudad del primer hotel (ej. sale de Lima, Lima y Cusco): los vuelos son internos (Sara, caso Jessica)
   const VINT=T.multi&&T.vuelos&&idaEntre(v,hoteles);
   if(T.vuelos)items.push([QI.vuelos,(VINT?planVuelos(v).replace(/^Vuelos\b/,"Vuelos internos"):(VOn&&!VOt&&new Set(VO.map(o=>(o.IDA.find(x=>!x.wait)||{}).ac)).size>1?"Vuelos ida y regreso":planVuelos(v)))+(VOn&&!VOt?", en la opción de vuelo que elijas":"")]);
@@ -1374,7 +1376,7 @@ function render(){
   const CIU=T.multi?ciudadesHoteles(hoteles,v,d.destino):hoteles.map(h=>ciudadDe(h.hubic,d.destino));
   if(T.multi&&CT)hoteles.forEach((h,i)=>{if(h.n||CIU[i])items.push([QI.hotel,(h.n?h.n+" noche"+(h.n==1?"":"s")+" en ":"Hotel en ")+(CIU[i]||"destino "+(i+1))+", en el hotel de la categoría que elijas"])});
   else if(T.multi)hoteles.forEach((h,i)=>{if(h.hotel||h.n)items.push([QI.hotel,(h.n?h.n+" noche"+(h.n==1?"":"s")+" en ":"")+(h.hotel||"hotel")+(CIU[i]?" · "+CIU[i]:"")])});
-  else if(TR)items.push([QI.hotel,hN+" noche"+(hN==1?"":"s")+" de alojamiento · "+tramosTxt(TR)]);
+  else if(TR){hIdx=items.length;items.push([QI.hotel,hN+" noche"+(hN==1?"":"s")+" de alojamiento · "+tramosTxt(TR)])}
   else if(overN){const t=new Date(d.fini+"T12:00:00");t.setDate(t.getDate()+1);
     items.push([QI.hotel,hN+" noches de alojamiento · del "+t.getDate()+" "+MES[t.getMonth()]+" al "+fd(d.ffin).replace(/\s+\d{4}$/,"")])}
   if(T.hotel&&!T.vuelos&&!T.multi&&!TR)items.push([QI.hotel,"Alojamiento"+(noches?" "+noches+" noches":"")]);
@@ -1399,8 +1401,10 @@ function render(){
       items.length=0;tItems=[];ml.forEach(t=>(/^tours?\b/i.test(t)?tItems:items).push([ic(t),t]));warn.push("«Qué incluye» tiene cambios hechos a mano: revisa que esté completo.")}}
   // dos columnas parejas: todo seguido y los tours juntos al final (no solos en una columna)
   const qrow=([ic,tx])=>`<div class="qr"><i>${ic}</i><span>${esc(may(tx))}</span></div>`;
-  const planBlock=`<p class="h2">Qué incluye tu plan</p>${tItems.length&&items.length?`<div class="qi4">${items.map(qrow).join("")}<div class="qtg">${tItems.map(qrow).join("")}</div></div>`:`<div class="qi2">${items.concat(tItems).map(qrow).join("")}</div>`}
-    ${noincBox(noItems(d.noinc))}`;
+  // opciones de hotel con estadías distintas: cada opción muestra sus propias noches
+  const planB=i=>{const IT=items.slice();if(hIdx>=0&&!T.multi&&hoteles.length>1&&hoteles[i]&&hoteles[i].tr.length){const t=hoteles[i].tr,n=t.reduce((a,x)=>a+Math.max(0,x.n),0);IT[hIdx]=[IT[hIdx][0],n+" noche"+(n==1?"":"s")+" de alojamiento · "+tramosTxt(t)]}
+  return `<p class="h2">Qué incluye tu plan</p>${tItems.length&&IT.length?`<div class="qi4">${IT.map(qrow).join("")}<div class="qtg">${tItems.map(qrow).join("")}</div></div>`:`<div class="qi2">${IT.concat(tItems).map(qrow).join("")}</div>`}
+    ${noincBox(noItems(d.noinc))}`};const planBlock=planB(0);
 
   const fits=(label,inner,pill="")=>{const keep=pn;let m=$("meas");if(!m){m=document.createElement("div");m.id="meas";document.body.appendChild(m)}
     m.innerHTML=page(label,inner,"",pill);pn=keep;const b=m.querySelector(".body");const ok=b.scrollHeight<=b.clientHeight+2;m.remove();return ok};
@@ -1577,7 +1581,7 @@ function render(){
   // "Qué incluye tu plan" va en la página del hotel (como el diseño aprobado) si cabe en todas
 };
   // si hay mosaico, se reduce un poco (sin deformarlo) hasta que quepa el plan; si no cabe, el plan pasa a la última página
-  const fitAll=()=>hpages.every(([l,inn,pl])=>fitsC(l,inn+`<div class="hplan">${planBlock}</div><div class="hend"></div>`,"wplan",pl));
+  const fitAll=()=>hpages.every(([l,inn,pl],i)=>fitsC(l,inn+`<div class="hplan">${planB(i)}</div><div class="hend"></div>`,"wplan",pl));
   let planEnHotel=false;
   for(const mh of [440,400,370,340,320,300,290]){buildH(mh);if(!T.multi&&hpages.length&&items.length&&fitAll()){planEnHotel=true;break}}
   if(!planEnHotel)buildH(440);
@@ -1604,7 +1608,7 @@ function render(){
     const tb=`<div class="htc"><div class="sec"><p class="h2">${ttl}</p><i></i></div>${svcB[i].join("")}</div>`;
     for(const mh of [400,380,360,340,320,300,290,280]){buildH(mh);const [l,,pl,,inn]=hpages[i];if(fitsC(l,inn+tb+`<div class="hend"></div>`,"",pl)){comb[i]=inn+tb;break}}});
   if(comb.length)buildH(440);
-  hpages.forEach(([l,inn0,pl,xt],i)=>{const inn=comb[i]||inn0;const conPlan=planEnHotel&&(!T.multi||i===hpages.length-1);out+=page(l,inn+(conPlan?`<div class="hplan">${planBlock}</div>`:"")+`<div class="hend"></div>`,conPlan?"wplan":"",pl);if(xt)out+=page(l,xt,"",pl);
+  hpages.forEach(([l,inn0,pl,xt],i)=>{const inn=comb[i]||inn0;const conPlan=planEnHotel&&(!T.multi||i===hpages.length-1);out+=page(l,inn+(conPlan?`<div class="hplan">${planB(i)}</div>`:"")+`<div class="hend"></div>`,conPlan?"wplan":"",pl);if(xt)out+=page(l,xt,"",pl);
     // si no caben con el hotel, van en la página siguiente con el MISMO diseño de franjas (no la línea de tiempo), para que no salgan dos estilos
     if(svcAt[i]&&!comb[i])out+=packBands(l,svcB[i],(svcAt[i].length>1?"Tus tours en ":"Tu tour en ")+(CIUP[i]||"este destino"))});
 
@@ -1990,6 +1994,11 @@ function pegarTodo(txt){const PK=MODE==="cot"?PK0:Object.assign({},PK0,PKD);
     if(!(got.CLIENTE||"").trim()&&!$("cliente").value.trim())pegarTodo.extra+=" Falta el nombre de la clienta (CLIENTE)."}
   // PRECIO_NINO2/3/4 sin HOTEL2/3/4 = precio del 2.º/3.er/4.º niño (con varios hoteles siguen siendo el precio de niño de ese hotel)
   pegarTodo.kx=["","",""];if(MODE==="cot")[2,3,4].forEach(n=>{const k="PRECIO_NINO"+n;if(got[k]&&!(got["HOTEL"+n]||"").trim()&&!(got["PRECIO_ADULTO"+n]||"").trim()){pegarTodo.kx[n-2]=fmtMil(got[k]);delete got[k]}});
+  // opciones de hotel (caso Madrid 2–4 y 2–11 jun, 16 dic): NOCHES / NOCHES2 con fechas escritas ("2 al 4 de junio de 2027 (2 noches)") son la estadía propia de cada opción = ESTADIAS / ESTADIAS2
+  if(MODE==="cot"&&got.HOTEL2&&(got.PRECIO_ADULTO2||got.PRECIO_NINO2)){const MM={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12},yF=((got.FECHAS||"").match(/\d{4}/)||[""])[0];
+    ["","2","3","4"].forEach(i=>{const v=got["NOCHES"+i];if(!v||got["ESTADIAS"+i])return;const m=String(v).toLowerCase().match(/(\d{1,2})(?:\s+de\s+([a-záéíóú]+))?\s*(?:al|a|-|–|hasta(?:\s+el)?)\s*(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+(?:de|del)\s+(\d{4}))?/);if(!m)return;
+      const m2=MM[m[4]],m1=m[2]?MM[m[2]]:m2,y=m[5]||yF;if(!m1||!m2||!y)return;const p=x=>String(x).padStart(2,"0");
+      got["ESTADIAS"+i]=y+"-"+p(m1)+"-"+p(m[1])+" a "+y+"-"+p(m2)+"-"+p(m[3]);delete got["NOCHES"+i]})}
   Object.keys(got).forEach(k=>{if(k==="FECHAS"){const d=got[k].match(/\d{4}-\d{2}-\d{2}/g)||[];if(d[0])set("fini",d[0]);
       // una sola fecha: la fecha fin sale del número de días del circuito; si no hay días, queda vacía (nunca la de la cotización anterior)
       let fin=d[1]||"";const nd=Math.max(0,...[...String(got.DIAS||"").matchAll(/^[-•*\s]*D[IÍií][Aa][Ss]?\s*(\d+)(?:\s*(?:[-–—]|al?)\s*(\d+))?/gm)].map(m=>+(m[2]||m[1])));
