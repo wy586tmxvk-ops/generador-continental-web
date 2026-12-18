@@ -1361,7 +1361,9 @@ function render(){
   // portada: las fechas son las de cada tramo (Sara, 10 dic: «las fechas deben quedar según los rangos») y la duración, las noches de hotel
   const OPH=!T.multi&&hoteles.length>1&&hoteles.every(h=>h.tr.length);
   if(OPH){const ns=hoteles.map(h=>h.tr.reduce((a,x)=>a+Math.max(0,x.n),0));dur=(noches+1)+" días · hotel de "+[...new Set(ns)].sort((a,b)=>a-b).join(" o ")+" noches"}
-  if(TR&&!T.multi&&!OPH){hN=TR.reduce((a,x)=>a+Math.max(0,x.n),0);dur=hN+" noche"+(hN==1?"":"s")+" de hotel";
+  // una sola estadía dentro del viaje (ej. hotel 10–11 sep con vuelos 9–18 sep): las fechas son las del viaje (vuelos) y la duración, las noches de hotel (Sara, 18 dic)
+  if(TR&&!T.multi&&!OPH&&TR.length===1&&noches>0){hN=Math.max(0,TR[0].n);dur=hN+" noche"+(hN==1?"":"s")+" de hotel"}
+  else if(TR&&!T.multi&&!OPH){hN=TR.reduce((a,x)=>a+Math.max(0,x.n),0);dur=hN+" noche"+(hN==1?"":"s")+" de hotel";
     const rg=TR.map((x,j)=>{const [y1,m1,d1]=x.a.split("-").map(Number),[y2,m2,d2]=x.b.split("-").map(Number),y=j==TR.length-1||y2!=+TR[j+1].b.slice(0,4)?" "+y2:"";return m1==m2?d1+"–"+d2+" "+MES[m2-1]+y:d1+" "+MES[m1-1]+" – "+d2+" "+MES[m2-1]+y});
     rangeV=rg.length>1?rg.slice(0,-1).join(", ")+" y "+rg.at(-1):rg[0]}
   const names={circuito:"Itinerario día a día",crucero:"Crucero",pasadia:"Pasadía",hotel:T.multi?"Hoteles en 2 destinos"+(CT?" · "+CATS.length+" categorías":""):T.dos?(hoteles.length>3?"Cuatro":hoteles.length>2?"Tres":"Dos")+" opciones de hotel":"Hotel",vuelos:"Tiquetes",traslados:"Traslados",asistencia:"Asistencia médica",tours:tours.length>1?"Tours":"Tour"};
