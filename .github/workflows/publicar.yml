@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "Generador Cotizaciones Continental*.html"
+      - "Generador Itinerarios Continental.html"
       - ".github/workflows/publicar.yml"
   workflow_dispatch:
 permissions:
@@ -23,15 +24,17 @@ jobs:
       - uses: actions/checkout@v4
       - name: Armar el sitio (un link fijo por sede)
         run: |
-          mkdir -p sitio/cali sitio/medellin
+          mkdir -p sitio/cali sitio/medellin sitio/itinerarios
           cp "Generador Cotizaciones Continental Turismo Internacional.html" sitio/cali/index.html
           cp "Generador Cotizaciones Continental Medellin.html" sitio/medellin/index.html
+          cp "Generador Itinerarios Continental.html" sitio/itinerarios/index.html
           cat > sitio/index.html <<'HTML'
           <!DOCTYPE html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Generador de cotizaciones</title>
           <body style="font-family:sans-serif;max-width:420px;margin:60px auto;text-align:center">
           <h2>Generador de cotizaciones</h2>
           <p><a href="cali/" style="font-size:20px">Cali – Turismo Internacional</a></p>
           <p><a href="medellin/" style="font-size:20px">Medellín</a></p>
+          <p><a href="itinerarios/" style="font-size:20px">Itinerarios (documentación)</a></p>
           </body></html>
           HTML
           touch sitio/.nojekyll
