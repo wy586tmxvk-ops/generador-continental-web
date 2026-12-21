@@ -44,7 +44,7 @@ button.dng{background:#fde8e4;color:#a8321f}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px}
 .facts div{padding:0 10px;border-left:1px solid var(--line)} .facts div:first-child{border-left:0;padding-left:0}
 .facts small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
-.facts b{color:var(--nv);font-size:15px}
+.facts b{color:var(--nv);font-size:14px;display:block}
 .cont{font-size:13px;font-weight:700;color:var(--nv);margin:0 0 4px}
 .dia{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-top:2px solid var(--tq)}
 .dia:first-of-type{border-top:0}
@@ -73,8 +73,7 @@ button.dng{background:#fde8e4;color:#a8321f}
  <div class="row" style="margin-top:6px"><button id="reset">Volver al general</button><button id="guardar" class="pri">Guardar como variante</button></div>
  <p class="tip">El «general» es el que se entrega a todos. Las variantes guardadas quedan en esta lista.</p>
  <h2>2. Viajero</h2>
- <p id="gnota" class="tip" style="display:none">El general no lleva nombre, fechas ni hotel (es igual para todos). Para personalizarlo: haz los cambios y pulsa «Guardar como variante».</p>
- <label>Nombre(s) del viajero (opcional en el general)</label><input id="viajero" placeholder="Ej: María Pérez y Juan Gómez">
+ <label>Nombre(s) del viajero (opcional)</label><input id="viajero" placeholder="Ej: María Pérez y Juan Gómez">
  <div class="row"><div><label>Fecha de llegada</label><input id="llegada" type="date"></div><div><label>Alojamiento (opcional)</label><input id="hotel" placeholder="Hotel / dirección"></div></div>
  <div class="row"><div style="flex:2"><label>Título</label><input id="titulo"></div><div><label>Bandera</label><select id="bandera"><option value="espana">España</option><option value="madrid">Madrid</option><option value="">Ninguna</option></select></div></div>
  <h2>3. Días</h2>
@@ -128,7 +127,6 @@ const fechaDia=i=>{if(!S.llegada)return"";const d=new Date(S.llegada+"T12:00:00"
 const fotoSrc=f=>!f?"":(F[f]||f);
 function opciones(){const o=['<option value="__general__">Itinerario general (Madrid 10 días)</option>','<option value="__modelo__">Modelo de variante (Madrid + otra ciudad)</option>'];Object.keys(VAR).sort().forEach(k=>o.push(`<option value="${esc(k)}">Variante: ${esc(k)}</option>`));$("plantilla").innerHTML=o.join("");$("plantilla").value=cur}
 function editor(){
- const G=cur==="__general__";if(G){S.viajero="";S.llegada="";S.hotel=""}["viajero","llegada","hotel"].forEach(k=>{$(k).disabled=G;$(k).title=G?"El itinerario general no lleva nombre, fechas ni hotel. Para personalizarlo, guárdalo como variante.":""});$("gnota").style.display=G?"block":"none";
  $("viajero").value=S.viajero;$("llegada").value=S.llegada;$("hotel").value=S.hotel;$("titulo").value=S.titulo;$("bandera").value=S.bandera||"";
  $("dias").innerHTML=S.dias.map((d,i)=>`<div class="day"><div class="dh"><b>Día ${i+1}${fechaDia(i)?" · "+fechaDia(i):""}</b>
  <button data-a="up" data-i="${i}">↑</button><button data-a="dn" data-i="${i}">↓</button><button data-a="dup" data-i="${i}">Duplicar</button><button class="dng" data-a="del" data-i="${i}">Borrar</button></div>
@@ -160,9 +158,8 @@ function render(){
  const n=S.dias.length;
  pages.forEach((p,pi)=>{
   let inner="";
-  if(pi===0){inner+=`<p class="kick">Itinerario de viaje</p><div style="display:flex;align-items:center;justify-content:space-between;gap:16px"><h1 class="ttl">${esc(S.titulo)}</h1>${S.bandera?`<div class="flag">${BAND[S.bandera]}</div>`:""}</div><div class="bar"></div>
-  <div class="facts"><div><small>Duración</small><b>${n} días</b></div><div><small>${S.viajero?"Viajero(s)":"Documento"}</small><b>${esc(S.viajero||"Itinerario general")}</b></div><div><small>${S.llegada?"Llegada":"Alojamiento"}</small><b>${S.llegada?fechaDia(0)+" "+new Date(S.llegada+"T12:00:00").getFullYear():(esc(S.hotel)||"—")}</b></div></div>`;
-   if(S.llegada&&S.hotel)inner+=`<p class="nota" style="margin:-4px 0 8px">Alojamiento: <b>${esc(S.hotel)}</b></p>`}
+  if(pi===0){const F2=[["Duración",n+" días"]];if(S.viajero.trim())F2.push(["Viajero(s)",esc(S.viajero)]);if(S.llegada)F2.push(["Llegada",fechaDia(0)+" "+new Date(S.llegada+"T12:00:00").getFullYear()]);if(S.hotel.trim())F2.push(["Alojamiento",esc(S.hotel)]);inner+=`<p class="kick">Itinerario de viaje</p><div style="display:flex;align-items:center;justify-content:space-between;gap:16px"><h1 class="ttl">${esc(S.titulo)}</h1>${S.bandera?`<div class="flag">${BAND[S.bandera]}</div>`:""}</div><div class="bar"></div>
+  <div class="facts" style="grid-template-columns:repeat(${F2.length},1fr)">${F2.map(f=>`<div><small>${f[0]}</small><b>${f[1]}</b></div>`).join("")}</div>`;}
   else inner+=`<p class="cont">${esc(S.titulo)} · continuación</p>`;
   inner+=p.map(i=>dia(S.dias[i],i)).join("");
   doc.insertAdjacentHTML("beforeend",`<section class="page"><img class="hdr" src="${HDR}" alt=""><div class="body">${inner}</div><div class="pnum">${pi+1}</div><img class="ftr" src="${FTR}" alt=""></section>`);
