@@ -1990,7 +1990,7 @@ const ro=new ResizeObserver(fit);ro.observe($("view"));
   R.addEventListener("dblclick",()=>{A.style.removeProperty("--sw");try{localStorage.removeItem(K)}catch(e){}})})();
 // contador de cotizaciones descargadas (15 dic): cada PDF de cotización suma un día en este navegador; se muestra hoy y este mes
 // Conteo central (versión C): COUNT_URL es la dirección de la hoja de Google del equipo (se pone una sola vez); vacía = solo el contador de este navegador
-const COUNT_URL="https://script.google.com/macros/s/AKfycbwUfYJGvlx49dWW5MBBbA2waVt6palqk7xhsoDgW4kg9eCQhEeKXr6Oy1Oi9jwTpscd/exec",SEDE="Cali";
+const COUNT_URL="https://script.google.com/macros/s/AKfycbwUfYJGvlx49dWW5MBBbA2waVt6palqk7xhsoDgW4kg9eCQhEeKXr6Oy1Oi9jwTpscd/exec",SEDE="Medellín";
 const CNT={k:"cont_descargas",ke:"cont_emisiones",nom(){return(localStorage.getItem("cont_asesora")||"").trim()},
   pedirNombre(cambiar){let v=this.nom();if(!v||cambiar){const r=prompt("¿Cuál es tu nombre? Se usa solo para contar las cotizaciones del equipo.",v);if(r&&r.trim()){v=r.trim();try{localStorage.setItem("cont_asesora",v)}catch(e){}}}this.pintar();return v},
   enviar(tipo){if(!COUNT_URL)return;try{fetch(COUNT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({asesora:this.nom()||"Sin nombre",sede:SEDE,tipo:tipo||"cotizacion",destino:(($("destino").value||"").trim()||(($("cr_salida").value||"").trim()?"Crucero desde "+$("cr_salida").value.trim():(($("cr_barco").value||"").trim()?"Crucero":""))),cliente:($("cliente").value||"").trim(),fecha:this.hoy()})}).catch(()=>{})}catch(e){}},get(k){try{return JSON.parse(localStorage.getItem(k||this.k)||"[]")}catch(e){return[]}},
