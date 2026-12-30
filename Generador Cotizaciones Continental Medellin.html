@@ -737,6 +737,10 @@ body[data-mode="emi"] .esc b.tl{color:#2a9d93}
     <p class="hint">Hoteles, uno por línea: <b>Ciudad | Hotel | estrellas | noches | alimentación</b>. La ciudad debe escribirse igual que en los días.</p>
     <textarea id="it_hot" style="min-height:80px"></textarea>
     <label>Habitaciones<input id="it_acom"></label>
+    <p class="hint">Fechas de salida (solo si el cliente o el grupo puede escoger entre varias): una por línea, <b>Fecha | precio por persona</b> (el precio es opcional si es el mismo del valor por adulto). Ej. Del 10 al 16 de enero de 2027 | 2300000</p>
+    <textarea id="it_fechas" style="min-height:60px"></textarea>
+    <label>Mostrar total del grupo en la tabla (escribe SI; si no, no sale)<input id="it_total"></label>
+    <label>Ciudades que se visitan en la ruta (opcional, separadas por « – »)<textarea id="it_ruta" style="min-height:50px"></textarea></label>
     <div class="two"><label>Valor por adulto<input id="it_pa" inputmode="numeric"></label><label>Valor por niño<input id="it_pn" inputmode="numeric"></label></div>
     <label>El viaje incluye (una por línea; vuelos, traslados y asistencia salen solos si los marcaste)<textarea id="it_inc"></textarea></label>
     <label>No incluye (una por línea)<textarea id="it_noinc" style="min-height:60px"></textarea></label>
@@ -863,7 +867,7 @@ const FOTOS=["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAY
 function ASP(x){return (x||"").trim().replace(/^(incluye|incluida|con)\s+/i,"")} // «incluye Asistencia médica» no debe repetirse
 const TYPES=[["hotel","Hotel"],["vuelos","Tiquetes"],["traslados","Traslados"],["asistencia","Asistencia médica"],["tours","Tours"],["crucero","Crucero"],["pasadia","Pasadía"],["circuito","Circuito / Eurotrip"],["dos","Dos a cuatro opciones de hotel"],["multi","Varios destinos (2 hoteles seguidos)"]];
 const HF=["hotel","hubic","estrellas","cat","desc","ofrece","acom","acomsub","alim","alimsub","padulto","pnino","pnino2","pnino3","pnino4","noches","estadias","palt","pnalt","etq1","etq2"];
-const F=["cr_emb","cr_des","cliente","destino","origen","frase","durx","fini","ffin","adultos","ninos","vuelos","equipaje","condv","asplan","tours","trasl","otros","noinc","cats","padulto","pnino","pnino2","pnino3","pnino4","cr_barco","cr_naviera","cr_salida","cr_ruta","cr_inc","cr_dias","cr_info","cr_noinc","cr_c1n","cr_c1p","cr_c1k","cr_c2n","cr_c2p","cr_c2k","cr_c3n","cr_c3p","cr_c3k","cr_c4n","cr_c4p","cr_c4k","pd_nom","pd_ubic","pd_fecha","pd_hora","pd_desc","pd_inc","pd_noinc","pd_pa","pd_pn","e_pax","e_loc","e_info","e_destino","e_as_res","e_cond","e_asesor","e_as_vig","e_as_tel","e_tour_punto","hv_hotel","hv_ubic","hv_in","hv_out","hv_res","hv_hab","hv_alim","hv_notas","et_tipo","et_ida","et_reg","et_prov","e_tras","e_opc","hv2_hotel","hv2_ubic","hv2_in","hv2_out","hv2_res","hv2_hab","hv2_alim","hv2_notas","hv3_hotel","hv3_ubic","hv3_in","hv3_out","hv3_res","hv3_hab","hv3_alim","hv3_notas","o_titulo","o_servicio","o_inc","o_noinc","o_sop_n","o_sop_t","o_op_n","o_op_t","s_total","s_abono","s_saldo","s_limite","s_medios","s_cond","it_nombre","it_op","it_dias","it_hot","it_acom","it_inc","it_noinc","it_pa","it_pn","notas","docreq","qi_man","vo1_n","vo1_pa","vo1_pn","vo2_n","vo2_pa","vo2_pn","vo3_n","vo3_pa","vo3_pn","vo4_n","vo4_pa","vo4_pn"];
+const F=["cr_emb","cr_des","cliente","destino","origen","frase","durx","fini","ffin","adultos","ninos","vuelos","equipaje","condv","asplan","tours","trasl","otros","noinc","cats","padulto","pnino","pnino2","pnino3","pnino4","cr_barco","cr_naviera","cr_salida","cr_ruta","cr_inc","cr_dias","cr_info","cr_noinc","cr_c1n","cr_c1p","cr_c1k","cr_c2n","cr_c2p","cr_c2k","cr_c3n","cr_c3p","cr_c3k","cr_c4n","cr_c4p","cr_c4k","pd_nom","pd_ubic","pd_fecha","pd_hora","pd_desc","pd_inc","pd_noinc","pd_pa","pd_pn","e_pax","e_loc","e_info","e_destino","e_as_res","e_cond","e_asesor","e_as_vig","e_as_tel","e_tour_punto","hv_hotel","hv_ubic","hv_in","hv_out","hv_res","hv_hab","hv_alim","hv_notas","et_tipo","et_ida","et_reg","et_prov","e_tras","e_opc","hv2_hotel","hv2_ubic","hv2_in","hv2_out","hv2_res","hv2_hab","hv2_alim","hv2_notas","hv3_hotel","hv3_ubic","hv3_in","hv3_out","hv3_res","hv3_hab","hv3_alim","hv3_notas","o_titulo","o_servicio","o_inc","o_noinc","o_sop_n","o_sop_t","o_op_n","o_op_t","s_total","s_abono","s_saldo","s_limite","s_medios","s_cond","it_nombre","it_op","it_dias","it_hot","it_fechas","it_total","it_ruta","it_acom","it_inc","it_noinc","it_pa","it_pn","notas","docreq","qi_man","vo1_n","vo1_pa","vo1_pn","vo2_n","vo2_pa","vo2_pn","vo3_n","vo3_pa","vo3_pn","vo4_n","vo4_pa","vo4_pn"];
 const EJ={t:{hotel:1,vuelos:1,traslados:1},cliente:"Lory",destino:"Punta Cana, República Dominicana",origen:"Barranquilla",frase:"Playas caribeñas, aguas turquesas y descanso todo incluido.",fini:"2026-12-15",ffin:"2026-12-18",adultos:2,ninos:0,
 vuelos:"IDA | Mar. 15 dic. 2026 | AV8533 | Barranquilla | BAQ 05:25 | Medellín | MDE 06:45 | 1h 20m\nESPERA | 1 h 25 min en Medellín (cambio de avión)\nIDA | Mar. 15 dic. 2026 | AV220 | Medellín | MDE 08:10 | Punta Cana | PUJ 11:45 | 2h 35m\nREGRESO | Vie. 18 dic. 2026 | AV129 | Punta Cana | PUJ 12:45 | Bogotá | BOG 14:30 | 2h 45m\nESPERA | 3 h 15 min en Bogotá (cambio de avión)\nREGRESO | Vie. 18 dic. 2026 | AV9532 | Bogotá | BOG 17:45 | Barranquilla | BAQ 19:15 | 1h 30m",
 equipaje:"Incluye morral o cartera y equipaje de mano. No incluye equipaje en bodega.",
@@ -924,7 +928,7 @@ const IC={
  map:SV('<path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" stroke="#1B2A45"/><circle cx="12" cy="10" r="2.2" stroke="#1B2A45"/>'),
  car:SV('<path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M4 11h16" stroke="#1B2A45"/><circle cx="8" cy="13.5" r=".6" stroke="#1B2A45"/><circle cx="16" cy="13.5" r=".6" stroke="#1B2A45"/>')
 };
-const AR=new Map();let MODE="cot";const FG={h1:6,h2:6,h3:6,h4:6,t:6,cb:1,cx:3,cm:4,kc:6,pd:6,hv:6,hv2:3,hv3:3,ip:1,ic:14};const emptyF=()=>Object.fromEntries(Object.entries(FG).map(([k,n])=>[k,Array(n).fill("")]));
+const AR=new Map();let MODE="cot";const FG={h1:6,h2:6,h3:6,h4:6,t:6,cb:1,cx:3,cm:4,kc:6,pd:6,hv:6,hv2:3,hv3:3,ip:1,ic:24};const emptyF=()=>Object.fromEntries(Object.entries(FG).map(([k,n])=>[k,Array(n).fill("")]));
 let fotos=emptyF();
 
 function buildForm(){
@@ -1455,7 +1459,7 @@ function render(){
     ${d.frase?`<p class="tag">${esc(d.frase)}</p>`:""}
     ${routePill}
     <div class="facts" style="grid-template-columns:repeat(${(d.origen?4:3)-(dur?0:1)},1fr)"><div><b>Fechas</b><span>${esc(rangeV||range)}</span></div>${dur?`<div><b>${tiqSolo&&!durCus?"Tiquete":"Duración"}</b><span>${dur}</span></div>`:""}<div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>
-    <p class="hi">¡Gracias por elegirnos, ${esc(d.cliente)}!</p>
+    <p class="hi">¡Gracias por elegirnos${/^(por confirmar)?$/i.test(String(d.cliente||"").trim())?"":", "+esc(d.cliente)}!</p>
     <p class="lead">En Continental Turismo Internacional nos alegra mucho acompañarte a planear este viaje. ${aqui}</p>
     <div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dots.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`,"cover");
 
@@ -1531,6 +1535,14 @@ function render(){
     const paises=[...new Set(stops.map(s=>s.country).filter(Boolean))];
     const totN=noches||stops.reduce((a,s)=>a+s.nights,0);
     const ttl=(d.it_nombre||d.destino||"").trim();
+    // varias fechas de salida (ej. grupo): «Fecha | precio por persona»; sin precio usa el valor por adulto
+    const FS=lines(d.it_fechas).map(l=>{const p=l.split("|").map(x=>x.trim()).filter(Boolean);return{t:p[0]||"",p:p[1]?num(p[1]):0,p3:p[2]?num(p[2]):0}}).filter(f=>f.t);
+    {const MS={enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+     FS.forEach(f=>{const s=f.t.toLowerCase().replace(/\./g,"");const re=/(\d{1,2})(?:\s+de\s+([a-záéíóú]+))?(?:\s+de\s+(\d{4}))?/g;const ms=[...s.matchAll(re)].filter(m=>m[2]||m[3]||true);
+      const mm=[...s.matchAll(/(\d{1,2})(?:\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre))?(?:\s+de\s+(\d{4}))?/g)];
+      if(mm.length<2)return;const a=mm[0],b=mm.at(-1);const yb=+(b[3]||0)||+(a[3]||0);if(!yb||!b[2])return;const mb=MS[b[2]],ma=a[2]?MS[a[2]]:mb,ya=+(a[3]||0)||(ma>mb?yb-1:yb);
+      const n=Math.round((Date.UTC(yb,mb,+b[1])-Date.UTC(ya,ma,+a[1]))/864e5)+1;
+      if(DS.length&&n!==DS.length)warn.push("La fecha «"+f.t+"» dura "+n+" días, pero el itinerario tiene "+DS.length+". Revisa la fecha final o los días.")})}
     const yy=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a.at(-1):(a[0]||"");
     const kick=paises.length?"Circuito por "+yy(paises):"Itinerario día a día";
     const DW=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
@@ -1577,17 +1589,17 @@ function render(){
     const rs=stops.slice(0,12);
     const strip=rs.length>1?`<div class="route${rs.length>5?" many":""}">${rs.map((s,i)=>`<div class="st"><div class="dot">${i+1}</div><b>${esc(s.city)}</b>${s.nights?`<span class="nt2">${nn(s.nights)}</span>`:""}</div>`).join("")}</div>`:"";
     const dotsI=["Itinerario día a día",HS.length?(HS.length==1?"Hotel":HS.length+" hoteles"):"",...dots.filter(x=>x!=="Itinerario día a día")].filter(Boolean);
-    const durI=DS.length?totD+" días · "+nn(totN):dur;
-    const facts=`<div class="facts" style="grid-template-columns:repeat(${(d.origen?1:0)+(range?1:0)+2},1fr)">${range?`<div><b>Fechas</b><span>${esc(range)}</span></div>`:""}<div><b>Duración</b><span>${esc(durI)}</span></div><div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>`;
+    const durI=DS.length?totD+" días · "+nn(FS.length?totD-1-(/^\s*D[ÍI]A\s*1\s*\|\s*En vuelo/im.test(d.it_dias||"")?1:0):totN):dur;
+    const facts=`<div class="facts" style="grid-template-columns:repeat(${(d.origen?1:0)+(range||FS.length?1:0)+2},1fr)">${FS.length?`<div><b>Fechas de salida</b><span style="font-size:12px;line-height:1.5">${FS.map(f=>esc(f.t)).join("<br>")}</span></div>`:range?`<div><b>Fechas</b><span>${esc(range)}</span></div>`:""}<div><b>Duración</b><span>${esc(durI)}</span></div><div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>`;
     const ctaTx="¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.";
     const coverIn=(lead,inc)=>`
-    <p class="kick">Propuesta de viaje para</p><p class="who">${esc(d.cliente)}</p>
+    ${/^(por confirmar)?$/i.test(String(d.cliente||"").trim())?"":`<p class="kick">Propuesta de viaje para</p><p class="who">${esc(d.cliente)}</p>`}
     <p class="kick nv" style="margin-top:10px">${esc(kick)}</p>
     <h2 class="dest" style="font-size:${Math.min(82,Math.floor(1180/Math.max(1,ttl.length)))}px">${esc(ttl)}</h2><div class="bar"></div>
     ${d.frase?`<p class="tag">${esc(d.frase)}</p>`:""}
     ${hero?`<div class="ihero" ${bg(hero)}></div>`:""}
-    ${strip}${facts}
-    ${lead?`<p class="hi" style="margin-top:${hero?26:40}px">¡Gracias por elegirnos, ${esc(d.cliente)}!</p><p class="lead">En Continental Turismo Internacional nos alegra mucho acompañarte a planear este viaje. Aquí encontrarás tu ruta, el itinerario día a día${HS.length?", tus hoteles":""} y tu inversión.</p>`:""}
+    ${strip}${d.it_ruta?`<p class="lead" style="margin:6px 0 0;font-size:12.5px;text-align:center"><b>Países:</b> ${esc(yy(paises))}. <b>Ciudades que visitas:</b> ${esc(d.it_ruta)}</p>`:""}${facts}
+    ${lead?`<p class="hi" style="margin-top:${hero?26:40}px">¡Gracias por elegirnos${/^(por confirmar)?$/i.test(String(d.cliente||"").trim())?"":", "+esc(d.cliente)}!</p><p class="lead">En Continental Turismo Internacional nos alegra mucho acompañarte a planear este viaje. Aquí encontrarás tu ruta, el itinerario día a día${HS.length?", tus hoteles":""} y tu inversión.</p>`:""}
     ${inc?`<div class="incl"><p class="kick nv">Tu propuesta incluye</p><div class="dots">${dotsI.map(x=>`<span>${esc(x)}</span>`).join("")}</div></div>`:""}`;
     const cvL="Propuesta de viaje · "+fh;
     let cv=coverIn(true,true);if(!fitsC(cvL,cv,"cover"))cv=coverIn(false,true);if(!fitsC(cvL,cv,"cover"))cv=coverIn(false,false);
@@ -1606,18 +1618,18 @@ function render(){
       const tr=s.i?`<div class="htr"><i></i><span class="ic">${c&&kind(c)!=="plane"?ICO[kind(c)]:PL}</span><span class="tx">${esc((c||"Traslado a "+s.city).replace(/\s*\(([^)]*)\)\s*$/," · $1"))}</span><i></i></div>`:"";
       if(s.tr)return "";
       const pic=s.ph?`<div class="hcirc" ${bg(s.ph)}></div>`:`<div class="hcirc ilu">${sky(s.i)}</div>`;
-      const llega=s.i?(c?c.replace(/\s*\(.*\)\s*$/,"").replace(/\s+(con|pasando|v[ií]a|haciendo)\s.*$/i,""):"Traslado"):(T.vuelos?"Vuelo desde "+(d.origen||"Colombia"):"Inicio del viaje");
-      return `<div class="hcity">${pic}<div class="hcn"><p class="hmeta">Parada ${s.i+1} de ${nSt} · ${dr(s)}</p><p class="hname2">${esc(s.city)}</p>${s.country?`<p class="hctry">${esc(s.country)}</p>`:""}</div>${s.nights?`<div class="hnb"><b>${s.nights}</b><span>${s.nights==1?"NOCHE":"NOCHES"}</span></div>`:""}</div>
-        <div class="hinf"><div><small>Tu hotel</small>${s.h&&s.h.name?esc(s.h.name)+" "+stars(s.h.st):(!s.h&&!s.nights&&stops.length>1&&s===stops.at(-1)?"Fin del recorrido (sin noche)":"Por confirmar")}</div><div><small>Alimentación</small>${s.h&&s.h.r?esc(s.h.r):"—"}</div><div><small>${s.i?"Llegas en":"Comienzas"}</small>${esc(llega)}</div></div>`};
+      const llega=!s.i&&secs[0]&&secs[0].tr&&!T.vuelos?"Día "+s.d[0].n:s.i?(c?c.replace(/\s*\(.*\)\s*$/,"").replace(/\s+(con|pasando|v[ií]a|haciendo)\s.*$/i,""):"Traslado"):(T.vuelos?"Vuelo desde "+(d.origen||"Colombia"):"Inicio del viaje");
+      return `<div class="hcity">${pic}<div class="hcn"><p class="hmeta">${nSt>1?"Parada "+(s.i+1)+" de "+nSt+" · ":""}${dr(s)}</p><p class="hname2">${esc(s.city)}</p>${s.country?`<p class="hctry">${esc(s.country)}</p>`:""}</div>${s.nights?`<div class="hnb"><b>${s.nights}</b><span>${s.nights==1?"NOCHE":"NOCHES"}</span></div>`:""}</div>
+        <div class="hinf"><div><small>Tu hotel</small>${s.h&&s.h.name?esc(s.h.name)+" "+stars(s.h.st):(!s.h&&!s.nights&&stops.length>1&&s===stops.at(-1)?"Fin del recorrido (sin noche)":"Por confirmar")}</div><div><small>Alimentación</small>${s.h&&s.h.r?esc(s.h.r):"—"}</div><div><small>${s.i?"Llegas en":secs[0]&&secs[0].tr&&!T.vuelos?"Llegas el":"Comienzas"}</small>${esc(llega)}</div></div>`};
     const hDay=(x,last,sk)=>`<div class="hday${last?" last":""}"><div class="hc1"><span class="hpill">${x.n2>x.n?"Días "+x.n+" – "+x.n2:"Día "+x.n}</span></div><div class="hc2"><b>${esc(x.t||x.c)}</b><small>${esc(dayDate(x))}</small></div>
-      <ul class="hc3">${x.a.filter(a=>!sk||a!==sk).map(a=>{const op=/^opcional/i.test(a);const tx=a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"");return `<li${op?' class="op"':""}>${op?"<b>Opcional</b> ":""}${esc(tx)}</li>`}).join("")}</ul></div>`;
+      <ul class="hc3">${x.a.filter(a=>!sk||a!==sk).map(a=>{const op=/^opcional/i.test(a);const tx=a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"");return `<li${op?' class="op"':""}>${op?"<b>Opcional</b> ":""}${esc(tx).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</li>`}).join("")}</ul></div>`;
     const nSt=stops.length;
     secs.forEach((s,si)=>{const L=x=>x===s.d.at(-1);
       const t0=hTr(s);if(t0)B.push({c:"gk",h:`<div class="htrw">${t0}</div>`});
-      B.push({c:si?"gk":"isec",h:(si?"":`<div class="htitle"><b>Itinerario día a día</b><p>${esc(range)} · ${totD} días · ${nn(totN)}${d.it_op?" · Operado por "+esc(d.it_op):""}</p></div>`)+hCity(s)+(s.d[0]?hDay(s.d[0],L(s.d[0]),s.i?conn(s):""):"")});
+      B.push({c:si?"gk":"isec",h:(si?"":`<div class="htitle"><b>Itinerario día a día</b><p>${esc(FS.length?"":range)}${FS.length?"":" · "}${totD} días · ${nn(FS.length?totD-1-(/^\s*D[ÍI]A\s*1\s*\|\s*En vuelo/im.test(d.it_dias||"")?1:0):totN)}${d.it_op?" · Operado por "+esc(d.it_op):""}</p></div>`)+hCity(s)+(s.d[0]?hDay(s.d[0],L(s.d[0]),s.i?conn(s):""):"")});
       s.d.slice(1).forEach(x=>B.push({c:"gk",h:hDay(x,L(x))}))});
     const ops=[];DS.forEach(x=>x.a.forEach(a=>{if(/^opcional/i.test(a))ops.push([x.n,a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"")])}));
-    if(ops.length)B.push({c:"isec",h:`<div class="opsb"><b>Actividades opcionales · con costo adicional, se pagan aparte</b>${ops.map(([n,t])=>`<div><em>Día ${n}</em><span>${esc(t)}</span></div>`).join("")}</div>`});
+    if(ops.length)B.push({c:"isec",brk:true,h:`<div class="opsb"><b>Actividades opcionales · con costo adicional, se pagan aparte</b>${ops.map(([n,t])=>`<div><em>Día ${n}</em><span>${esc(t)}</span></div>`).join("")}</div>`});
     if(T.vuelos&&v.IDA.length){if(VOn&&!VOt){VO.forEach((o,i)=>[].concat(vueloOpcHTML(o,ni,"Ida",eqG,ad,(d.fini||"").slice(0,4))).forEach(h=>B.push({c:"isec",h})))}else if(VOt)B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`});else B.push({c:"isec",h:`<p class="h2">Itinerario de vuelo</p>${vuelosHTML(v)}`})}
     const its=[];
     if(T.vuelos)its.push([QI.vuelos,(VOn&&!VOt&&new Set(VO.map(o=>(o.IDA.find(x=>!x.wait)||{}).ac)).size>1?"Vuelos ida y regreso":GRP?"Vuelos ida y regreso desde cada ciudad de salida":planVuelos(v))+(VOn&&!VOt&&!GRP?", en la opción de vuelo que elijas":"")]);
@@ -1635,7 +1647,14 @@ function render(){
     if(docsBox(d))B.push({c:"isec",h:docsBox(d)});
     const pa=num(d.it_pa)||num(d.padulto),pk=num(d.it_pn)||num(d.pnino),ph0=hero||(stops.find(s=>s.ph)||{}).ph||"";
     const TF=parseCats(d.cats).slice(0,4);
-    if(TF.length>1){const ciu=[0,1].map(j=>{const hh=HS[j];return hh&&hh.c?hh.c:"Destino "+(j+1)});const ncol=Math.max(...TF.map(c=>c.h.length),1);
+    if(FS.length){const hn=HS.length==1&&HS[0].name?HS[0].name:"";
+      const th='padding:9px 10px;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0b2a4a',td='padding:11px 10px;border-bottom:1px solid #d6e4e2;font-size:14px;vertical-align:middle';
+      if(!pa&&!FS.some(f=>f.p))warn.push("Faltan los precios: escribe el valor por adulto o el precio en cada fecha.");
+      B.push({c:"isec",h:`<p class="h2">Fechas y tarifa</p><p style="margin:0 0 10px;font-size:13px;color:#475569">Escoge la fecha de salida: cada una incluye el mismo programa${HS.length?" y hotel":""}. Precios por persona${d.it_acom?" · "+esc(d.it_acom):""}.</p>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #0fb5a6;border-radius:8px;overflow:hidden"><thead><tr><th style="${th}">Opción</th><th style="${th}">Fecha de salida</th>${hn?`<th style="${th}">Hotel</th>`:""}<th style="${th};text-align:right">${FS.some(f=>f.p3)?"Por persona · doble":"Por persona"}</th>${FS.some(f=>f.p3)?`<th style="${th};text-align:right">Por persona · triple</th>`:""}${(ad>1&&/^(si|sí|s)$/i.test((d.it_total||"").trim()))?`<th style="${th};text-align:right">Total ${ad} personas</th>`:""}</tr></thead><tbody>
+      ${FS.map((f,k)=>{const p=f.p||pa;return `<tr style="background:${k%2?"#f3f8f8":"#fff"}"><td style="${td};font-weight:800;font-size:22px;color:#0fb5a6">${k+1}</td><td style="${td};font-weight:700;font-size:15px">${esc(f.t)}</td>${hn?`<td style="${td};font-weight:600">${esc(hn)}</td>`:""}<td style="${td};text-align:right;font-weight:800;font-size:17px">${copQ(p)}</td>${FS.some(x=>x.p3)?`<td style="${td};text-align:right;font-weight:800;font-size:17px">${f.p3?copQ(f.p3):""}</td>`:""}${(ad>1&&/^(si|sí|s)$/i.test((d.it_total||"").trim()))?`<td style="${td};text-align:right;font-weight:800;font-size:17px">${copQ(p*ad+(pk||0)*ni)}</td>`:""}</tr>`}).join("")}</tbody></table>
+      ${notasBox(d)}`});}
+    else if(TF.length>1){const ciu=[0,1].map(j=>{const hh=HS[j];return hh&&hh.c?hh.c:"Destino "+(j+1)});const ncol=Math.max(...TF.map(c=>c.h.length),1);
       const th='padding:9px 10px;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0b2a4a',td='padding:11px 10px;border-bottom:1px solid #d6e4e2;font-size:14px;vertical-align:middle';
       B.push({c:"isec",h:`<p class="h2">Tarifas y hoteles</p><p style="margin:0 0 10px;font-size:13px;color:#475569">Elige la tarifa: cada una incluye el mismo programa y cambia la categoría de los hoteles. Precios por persona en acomodación doble.</p>
       <table style="width:100%;border-collapse:collapse;border:1px solid #0fb5a6;border-radius:8px;overflow:hidden"><thead><tr><th style="${th}">Tarifa</th>${ciu.slice(0,ncol).map(c=>`<th style="${th}">Hotel en ${esc(c)}</th>`).join("")}<th style="${th};text-align:right">Por persona</th>${ad>1?`<th style="${th};text-align:right">Total ${ad} personas</th>`:""}</tr></thead><tbody>
@@ -1647,7 +1666,7 @@ function render(){
       ${notasBox(d)}`});
     const lab="Itinerario · "+ttl;
     const W=a=>a.map(b=>`<div class="blk ${b.c||""}">${b.h}</div>`).join("");
-    let cur=[];B.forEach(b=>{if(cur.length&&!fitsC(lab,W([...cur,b]),"")){out+=page(lab,W(cur));cur=[]}cur.push(b)});
+    let cur=[];let pb=null;B.forEach(b=>{const brk=pb&&pb.brk;pb=b;if(cur.length&&(b.brk||brk||!fitsC(lab,W([...cur,b]),""))){out+=page(lab,W(cur));cur=[]}cur.push(b)});
     const ctaB={c:"isec",h:`<div class="cta endcta" style="margin-top:4px">${ctaTx}</div><div class="slogbar"></div><p class="slog end">Descubre el mundo con nosotros</p>`};
     const ctaS={c:"isec",h:`<div class="cta endcta" style="margin-top:4px">${ctaTx}</div>`};
     if(fitsC(lab,W([...cur,ctaB]),""))cur.push(ctaB);else if(fitsC(lab,W([...cur,ctaS]),""))cur.push(ctaS);
@@ -1953,6 +1972,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("#vbar [data-z]")
 window.addEventListener("resize",()=>fit());
 
 buildForm();
+// Fotos de ciudad: solo salen tantas casillas como paradas tenga la ruta (una por fila de Hoteles), con el nombre de la ciudad
+(function(){const upd=()=>{const g=document.querySelector('.slots[data-g="ic"]');const h=document.getElementById("it_hot");if(!g||!h)return;
+  const cs=String(h.value||"").split(/\n/).map(l=>l.split("|")[0].replace(/\s*[·–-]?\s*Por confirmar.*$/i,"").trim()).filter((c,i,a)=>c&&l_ok(c));
+  function l_ok(c){return !/^(por confirmar)$/i.test(c)}
+  const n=cs.length;g.querySelectorAll(".slot").forEach((s,i)=>{s.style.display=(!n||i<n)?"":"none";if(n&&i<n){const sp=s.querySelector("span");const w="Ciudad "+(i+1)+" · "+cs[i];if(sp&&sp.textContent!==w)sp.textContent=w}else if(!n){const sp=s.querySelector("span");if(sp&&/·/.test(sp.textContent))sp.textContent="Ciudad "+(i+1)}});};
+  setInterval(upd,600);})();
 const BLANK={t:{},adultos:2,ninos:0,notas:NOTA_DEF,noinc:"cualquier servicio o consumo no detallado expresamente en el plan"};
 // etiquetas Obligatorio / Opcional y ejemplos de cómo llenar cada campo
 const REQ=new Set(["cliente","destino","origen","fini","ffin","adultos","equipaje","asplan","tours","trasl","h1_acomsub","h1_alimsub","h2_acomsub","h2_alimsub","vuelos","padulto","h1_hotel","h1_acom","h1_alim","h1_padulto","h2_hotel","h2_acom","h2_alim","h2_padulto","cr_barco","cr_salida","cr_inc","cr_dias","cr_c1n","cr_c1p","pd_nom","pd_fecha","pd_inc","pd_pa","it_dias","it_pa"]);
@@ -2084,7 +2109,7 @@ const PK0={CASO:"@caso",CLIENTE:"cliente",DESTINO:"destino",ORIGEN:"origen",FRAS
  HOTEL2:"h2_hotel",UBICACION2:"h2_hubic",ESTRELLAS2:"h2_estrellas",CATEGORIA2:"h2_cat",DESCRIPCION2:"h2_desc",OFRECE2:"h2_ofrece",ACOMODACION2:"h2_acom",ALIMENTACION2:"h2_alim",PRECIO_ADULTO2:"h2_padulto",PRECIO_NINO2:"h2_pnino",HOTEL3:"h3_hotel",UBICACION3:"h3_hubic",ESTRELLAS3:"h3_estrellas",CATEGORIA3:"h3_cat",DESCRIPCION3:"h3_desc",OFRECE3:"h3_ofrece",ACOMODACION3:"h3_acom",ALIMENTACION3:"h3_alim",PRECIO_ADULTO3:"h3_padulto",PRECIO_NINO3:"h3_pnino",HOTEL4:"h4_hotel",UBICACION4:"h4_hubic",ESTRELLAS4:"h4_estrellas",CATEGORIA4:"h4_cat",DESCRIPCION4:"h4_desc",OFRECE4:"h4_ofrece",ACOMODACION4:"h4_acom",ALIMENTACION4:"h4_alim",PRECIO_ADULTO4:"h4_padulto",PRECIO_NINO4:"h4_pnino",NOCHES:"h1_noches",NOCHES2:"h2_noches",ESTADIAS:"h1_estadias",ESTADIAS2:"h2_estadias",ESTADIAS3:"h3_estadias",ESTADIAS4:"h4_estadias",ESTADIA:"h1_estadias",VARIOS:"@multi",CATEGORIAS:"cats",
  PRECIO_MENORES:"@menores",PRECIO_MENORES2:"@menores",PRECIO_MENORES3:"@menores",PRECIO_MENORES4:"@menores",CRUCERO:"cr_barco",NAVIERA:"cr_naviera",ZARPE:"cr_salida",HORA_EMBARQUE:"cr_emb",HORA_DESEMBARQUE:"cr_des",RUTA:"cr_ruta",CRUCERO_INCLUYE:"cr_inc",ITINERARIO:"cr_dias",BARCO:"cr_info",CRUCERO_NOINCLUYE:"cr_noinc",CAMAROTES:"@cam",
  PASADIA:"pd_nom",PASADIA_UBICACION:"pd_ubic",PASADIA_FECHA:"pd_fecha",PASADIA_HORARIO:"pd_hora",PASADIA_DESCRIPCION:"pd_desc",PASADIA_INCLUYE:"pd_inc",PASADIA_NOINCLUYE:"pd_noinc",
- CIRCUITO:"it_nombre",OPERADOR:"it_op",DIAS:"it_dias",HOTELES:"it_hot",HABITACIONES:"it_acom",CIRCUITO_INCLUYE:"it_inc",CIRCUITO_NOINCLUYE:"it_noinc",NOTAS:"notas",DOCUMENTOS:"docreq"};
+ CIRCUITO:"it_nombre",OPERADOR:"it_op",DIAS:"it_dias",HOTELES:"it_hot",FECHAS_SALIDA:"it_fechas",TOTAL_GRUPO:"it_total",CIUDADES_VISITADAS:"it_ruta",HABITACIONES:"it_acom",CIRCUITO_INCLUYE:"it_inc",CIRCUITO_NOINCLUYE:"it_noinc",NOTAS:"notas",DOCUMENTOS:"docreq"};
 const PKD={HOTEL:"hv_hotel",UBICACION:"hv_ubic",CHECKIN:"hv_in",CHECKOUT:"hv_out",RESERVA:"hv_res",HABITACION:"hv_hab",ACOMODACION:"hv_hab",ALIMENTACION:"hv_alim",NOTAS:"hv_notas",PASAJEROS:"e_pax",LOCALIZADOR:"e_loc",TRASLADOS:"e_tras",TRASLADO:"et_tipo",TRASLADO_IDA:"et_ida",TRASLADO_REGRESO:"et_reg",TRASLADO_PROVEEDOR:"et_prov",ASISTENCIA_VIGENCIA:"e_as_vig",ASISTENCIA_TELEFONO:"e_as_tel",TOUR_PUNTO:"e_tour_punto",INFO:"e_info",ASESOR:"e_asesor",DESTINO_COSTOS:"e_destino",CONDICIONES_GENERALES:"e_cond",ASISTENCIA_RESERVA:"e_as_res",TARIFA:"condv",POLITICAS:"condv",
  TITULO:"o_titulo",SERVICIO:"o_servicio",INCLUYE:"o_inc",NO_INCLUYE:"o_noinc",SOPORTE_NOMBRE:"o_sop_n",SOPORTE_TELEFONO:"o_sop_t",OPERADOR_NOMBRE:"o_op_n",OPERADOR_TELEFONO:"o_op_t",TOTAL:"s_total",ABONO:"s_abono",SALDO:"s_saldo",LIMITE:"s_limite",MEDIOS_PAGO:"s_medios",CONDICIONES:"s_cond",HOTEL2:"hv2_hotel",UBICACION2:"hv2_ubic",CHECKIN2:"hv2_in",CHECKOUT2:"hv2_out",RESERVA2:"hv2_res",HABITACION2:"hv2_hab",ACOMODACION2:"hv2_hab",ALIMENTACION2:"hv2_alim",NOTAS2:"hv2_notas",HOTEL3:"hv3_hotel",UBICACION3:"hv3_ubic",CHECKIN3:"hv3_in",CHECKOUT3:"hv3_out",RESERVA3:"hv3_res",HABITACION3:"hv3_hab",ACOMODACION3:"hv3_hab",ALIMENTACION3:"hv3_alim",NOTAS3:"hv3_notas"};
 // ---- Casos con nombre (15 dic): la primera línea del bloque dice "CASO: nombre". Sin regla propia, el generador no falla: usa el diseño general y avisa "Revisar: caso nuevo" ----
