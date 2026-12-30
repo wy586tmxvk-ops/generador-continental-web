@@ -579,7 +579,7 @@ body[data-mode="cot"] .tg:not([data-m~="cot"]),body[data-mode="emi"] .tg:not([da
 .hscr{margin:0;font-family:Poppins,sans-serif;font-weight:700;font-size:52px;line-height:1;color:var(--nv)}
 .hmeta{margin:4px 0 0;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
 .hhot{margin:5px 0 0;font-size:14px;color:#3A4556}.hhot b{color:var(--nv)}.hhot .stars{font-size:12px;letter-spacing:1px}
-.hday{display:grid;grid-template-columns:86px 190px 1fr;column-gap:18px;padding-top:18px}
+.hday{display:grid;grid-template-columns:104px 190px 1fr;column-gap:18px;padding-top:18px}
 .hc1{position:relative;display:flex;justify-content:center}
 .hc1::after{content:"";position:absolute;top:34px;bottom:-10px;left:50%;border-left:2px solid #12CDBF}
 .hc1::before{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-5px;width:10px;height:10px;border-radius:50%;background:#12CDBF}
@@ -924,7 +924,7 @@ const IC={
  map:SV('<path d="M12 21s-6-5.3-6-11a6 6 0 0 1 12 0c0 5.7-6 11-6 11z" stroke="#1B2A45"/><circle cx="12" cy="10" r="2.2" stroke="#1B2A45"/>'),
  car:SV('<path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2M4 11h16" stroke="#1B2A45"/><circle cx="8" cy="13.5" r=".6" stroke="#1B2A45"/><circle cx="16" cy="13.5" r=".6" stroke="#1B2A45"/>')
 };
-const AR=new Map();let MODE="cot";const FG={h1:6,h2:6,h3:6,h4:6,t:6,cb:1,cx:3,cm:4,kc:4,pd:6,hv:6,hv2:3,hv3:3,ip:1,ic:8};const emptyF=()=>Object.fromEntries(Object.entries(FG).map(([k,n])=>[k,Array(n).fill("")]));
+const AR=new Map();let MODE="cot";const FG={h1:6,h2:6,h3:6,h4:6,t:6,cb:1,cx:3,cm:4,kc:6,pd:6,hv:6,hv2:3,hv3:3,ip:1,ic:14};const emptyF=()=>Object.fromEntries(Object.entries(FG).map(([k,n])=>[k,Array(n).fill("")]));
 let fotos=emptyF();
 
 function buildForm(){
@@ -1011,7 +1011,7 @@ function read(){const d={t:{}};F.forEach(k=>d[k]=$(k).value);KX=[num(d.pnino2),n
 function sync(){const t=k=>$("t_"+k).checked;const c=MODE==="cot",e=MODE==="emi",o=MODE==="op",s=MODE==="sal";
   document.body.dataset.mode=MODE;
   document.querySelectorAll("[data-only]").forEach(el=>{el.hidden=!el.dataset.only.split(" ").includes(MODE)});
-  $("s-hotel1").hidden=!(c&&(t("hotel")||t("multi")));$("s-hotel2").hidden=!(c&&(t("hotel")||t("multi"))&&(t("dos")||t("multi")));const mu=t("multi");{const K=parseCats($("cats").value);$("s-cats").hidden=!(c&&t("multi"));document.querySelectorAll('.slots[data-g="kc"] .slot').forEach((sl,i)=>{const k=1+(i>>1),j=i%2,x=K[k],h=x&&x.h[j];const sp=sl.querySelector("span");if(sp)sp.textContent=x?(x.n+" · "+(h&&h.name?(h.name.length>22?h.name.slice(0,20).trim()+"…":h.name):"destino "+(j+1))):"Categoría "+(k+1)+" · destino "+(j+1)})}
+  $("s-hotel1").hidden=!(c&&(t("hotel")||t("multi")));$("s-hotel2").hidden=!(c&&(t("hotel")||t("multi"))&&(t("dos")||t("multi")));const mu=t("multi");{const K=parseCats($("cats").value);$("s-cats").hidden=!(c&&(t("multi")||t("circuito")));document.querySelectorAll('.slots[data-g="kc"] .slot').forEach((sl,i)=>{const k=1+(i>>1),j=i%2,x=K[k],h=x&&x.h[j];const sp=sl.querySelector("span");if(sp)sp.textContent=x?(x.n+" · "+(h&&h.name?(h.name.length>22?h.name.slice(0,20).trim()+"…":h.name):"destino "+(j+1))):"Categoría "+(k+1)+" · destino "+(j+1)})}
   // las opciones de hotel 3 y 4 aparecen de una en una: solo si la anterior ya tiene hotel (o si esa misma ya trae datos), para no mostrar casillas que no se usan
   {const hu=k=>$(k+"_hotel").value.trim()!=="";$("s-hotel3").hidden=!(c&&t("hotel")&&t("dos")&&!mu&&(hu("h2")||hu("h3")||hu("h4")));$("s-hotel4").hidden=!(c&&t("hotel")&&t("dos")&&!mu&&(hu("h3")||hu("h4")))}
   // el nombre del hotel y de cada tour al lado de sus fotos: así la asesora no pone el mosaico de Cancún en Ciudad de México (caso Leidy)
@@ -1330,7 +1330,7 @@ function render(){
   if(T.multi){T.hotel=true;T.dos=false}
   const hoteles=T.hotel&&!T.circuito?(T.multi?d.h.slice(0,2):T.dos?d.h.filter((h,i)=>i<2||h.hotel.trim()):[d.h[0]]):[];
   // varios destinos con categorías de hotel (ej. Primera, Primera superior y Lujo en Lima y Cusco): cada categoría trae su hotel en cada destino y su valor por persona
-  const CATS=T.multi?parseCats(d.cats).slice(0,3):[],CT=CATS.length>1;
+  const CATS=T.multi?parseCats(d.cats).slice(0,4):[],CT=CATS.length>1;
   const v=parseVuelos(d.vuelos),tours=parseTours(d.tours);LCODES=document.body.dataset.mode==="emi"?(d.e_loc||"").split(/\s*(?:·|\/)\s*/).filter(Boolean):[];LCI=0;
   // vuelos sin fecha: la ida toma la fecha de inicio del viaje y el regreso la fecha fin (día en que sale el regreso), y se avisa
   {const fx=iso=>{if(!iso)return "";const t=new Date(iso+"T12:00:00");return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][t.getDay()]+" "+t.getDate()+" "+MES[t.getMonth()]+" "+t.getFullYear()};
@@ -1390,7 +1390,7 @@ function render(){
   hoteles.forEach((h,i)=>{const o=hoteles.length>1?(T.multi?" (destino ":" (opción ")+(i+1)+")":"";if(!h.hotel.trim())warn.push("Falta el nombre del hotel"+o+".");if(!h.acom.trim()||!h.alim.trim())warn.push("Falta acomodación o alimentación"+o+".");if(!T.multi&&!GRP){if(!num(h.padulto))warn.push("Falta el valor por adulto"+o+".");if(ni&&!num(h.pnino))warn.push("Hay niños y falta su valor"+o+".")}});
   if(CT)CATS.forEach((c,k)=>{if(!c.n)warn.push("Falta el nombre de la categoría "+(k+1)+".");if(!c.pa)warn.push("Falta el valor por persona de la categoría "+(c.n||k+1)+".");if(ni&&!c.pn)warn.push("Hay niños y falta su valor en la categoría "+(c.n||k+1)+".");
     if(k)hoteles.forEach((h,j)=>{const x=c.h[j];if(!x||!x.name)warn.push("En la categoría "+(c.n||k+1)+" falta el hotel del destino "+(j+1)+".");else if(!fotos.kc[(k-1)*2+j])warn.push("Agrega el mosaico de "+x.name+" (categoría "+c.n+").")})});
-  if(T.multi&&parseCats(d.cats).length>3)warn.push("Caben hasta 3 categorías de hotel: la 4.ª no sale en el PDF.");
+  if(T.multi&&parseCats(d.cats).length>4)warn.push("Caben hasta 4 categorías de hotel: la 5.ª no sale en el PDF.");
   if(T.multi&&!CT&&!num(d.padulto))warn.push("Falta el valor por adulto del paquete (sección Plan e inversión).");if(T.multi&&ni&&!num(d.pnino))warn.push("Hay niños y falta su valor (sección Plan e inversión).");
   if(!d.origen.trim()&&(T.hotel||T.vuelos||T.tours||T.traslados||T.asistencia))warn.push("Falta de dónde sale (Saliendo de).");
   if(!d.ffin&&(T.hotel||(T.vuelos&&(v.REGRESO.length||v.IDA2.length))||T.crucero))warn.push("Falta la fecha de fin.");
@@ -1399,7 +1399,7 @@ function render(){
   if(T.asistencia&&!d.asplan.trim())warn.push("Falta la asistencia médica (plan o nombre).");
   if(T.tours&&!d.tours.trim())warn.push("Faltan los datos del tour (nombre, fecha, duración y qué incluye).");
   hoteles.forEach((h,i)=>{const o=hoteles.length>1?(T.multi?" (destino ":" (opción ")+(i+1)+")":"";if(!h.acomsub.trim()||!h.alimsub.trim())warn.push("Falta el detalle de acomodación o de alimentación"+o+".")});
-  if(!T.hotel&&!T.crucero&&!T.pasadia&&!T.circuito&&!VOn&&!num(d.padulto))warn.push("Falta el valor por adulto.");if(T.circuito&&!num(d.it_pa)&&!num(d.padulto))warn.push("Falta el valor por adulto (sección Circuito).");if(T.circuito&&ni&&!num(d.it_pn)&&!num(d.pnino))warn.push("Hay niños y falta su valor (sección Circuito).");
+  if(!T.hotel&&!T.crucero&&!T.pasadia&&!T.circuito&&!VOn&&!num(d.padulto))warn.push("Falta el valor por adulto.");if(T.circuito&&!num(d.it_pa)&&!num(d.padulto)&&parseCats(d.cats).length<2)warn.push("Falta el valor por adulto (sección Circuito).");if(T.circuito&&ni&&!num(d.it_pn)&&!num(d.pnino))warn.push("Hay niños y falta su valor (sección Circuito).");
   if(T.crucero){if(!d.cr_barco.trim())warn.push("Falta el nombre del barco.");if(!d.cr_salida.trim())warn.push("Falta el puerto de salida.");
     const cn=[1,2,3,4].filter(i=>d["cr_c"+i+"n"].trim());if(!cn.length)warn.push("Agrega al menos un camarote.");cn.forEach(i=>{if(!num(d["cr_c"+i+"p"]))warn.push("Falta el valor por adulto del camarote "+i+".")});
     if(!fotos.cb[0])warn.push("Agrega la foto principal del barco para la portada.")}
@@ -1570,15 +1570,15 @@ function render(){
     if(!HS.length&&stops.some(s=>s.nights>0))warn.push("Faltan los hoteles del circuito: cada ciudad sale «Por confirmar». Pídele a Conti la línea HOTELES o escríbelos en la casilla Hoteles (Ciudad | Hotel | estrellas | noches | alimentación).");
     if(HS.length)stops.forEach(s=>{if(!s.h&&s.nights>0)warn.push("No encontré el hotel de "+s.city+": escribe la ciudad igual en Hoteles y en los días.")});
     if(HS.length&&noches){const sn=HS.reduce((a,h)=>a+(h.n||0),0),nv=secs.filter(s=>s.tr).reduce((a,s)=>a+s.d.reduce((b,x)=>b+span(x),0),0);if(sn&&sn!==noches&&sn!==noches-nv)warn.push("Las noches de hotel suman "+sn+", pero las fechas dan "+noches+" noches.")}
-    if(stops.length>10)warn.push("Hay más de 10 ciudades: en la portada solo caben las primeras 10.");
+    if(stops.length>12)warn.push("Hay más de 12 ciudades: en la portada solo caben las primeras 12.");
     if(DS.length&&!fotos.ic.some(Boolean))warn.push("Consejo: agrega una foto por ciudad; el itinerario se ve mucho más atractivo.");
 
     // portada
-    const rs=stops.slice(0,10);
+    const rs=stops.slice(0,12);
     const strip=rs.length>1?`<div class="route${rs.length>5?" many":""}">${rs.map((s,i)=>`<div class="st"><div class="dot">${i+1}</div><b>${esc(s.city)}</b>${s.nights?`<span class="nt2">${nn(s.nights)}</span>`:""}</div>`).join("")}</div>`:"";
     const dotsI=["Itinerario día a día",HS.length?(HS.length==1?"Hotel":HS.length+" hoteles"):"",...dots.filter(x=>x!=="Itinerario día a día")].filter(Boolean);
     const durI=DS.length?totD+" días · "+nn(totN):dur;
-    const facts=`<div class="facts" style="grid-template-columns:repeat(${d.origen?4:3},1fr)"><div><b>Fechas</b><span>${esc(range)}</span></div><div><b>Duración</b><span>${esc(durI)}</span></div><div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>`;
+    const facts=`<div class="facts" style="grid-template-columns:repeat(${(d.origen?1:0)+(range?1:0)+2},1fr)">${range?`<div><b>Fechas</b><span>${esc(range)}</span></div>`:""}<div><b>Duración</b><span>${esc(durI)}</span></div><div><b>Pasajeros</b><span>${esc(pax)}</span></div>${d.origen?`<div><b>Saliendo de</b><span>${esc(d.origen)}</span></div>`:""}</div>`;
     const ctaTx="¿Quieres ver otra opción, validar otras fechas o ajustar algo? Escríbenos: lo que necesites, estamos aquí para ti.";
     const coverIn=(lead,inc)=>`
     <p class="kick">Propuesta de viaje para</p><p class="who">${esc(d.cliente)}</p>
@@ -1609,12 +1609,12 @@ function render(){
       const llega=s.i?(c?c.replace(/\s*\(.*\)\s*$/,"").replace(/\s+(con|pasando|v[ií]a|haciendo)\s.*$/i,""):"Traslado"):(T.vuelos?"Vuelo desde "+(d.origen||"Colombia"):"Inicio del viaje");
       return `<div class="hcity">${pic}<div class="hcn"><p class="hmeta">Parada ${s.i+1} de ${nSt} · ${dr(s)}</p><p class="hname2">${esc(s.city)}</p>${s.country?`<p class="hctry">${esc(s.country)}</p>`:""}</div>${s.nights?`<div class="hnb"><b>${s.nights}</b><span>${s.nights==1?"NOCHE":"NOCHES"}</span></div>`:""}</div>
         <div class="hinf"><div><small>Tu hotel</small>${s.h&&s.h.name?esc(s.h.name)+" "+stars(s.h.st):(!s.h&&!s.nights&&stops.length>1&&s===stops.at(-1)?"Fin del recorrido (sin noche)":"Por confirmar")}</div><div><small>Alimentación</small>${s.h&&s.h.r?esc(s.h.r):"—"}</div><div><small>${s.i?"Llegas en":"Comienzas"}</small>${esc(llega)}</div></div>`};
-    const hDay=(x,last)=>`<div class="hday${last?" last":""}"><div class="hc1"><span class="hpill">${x.n2>x.n?"Días "+x.n+" – "+x.n2:"Día "+x.n}</span></div><div class="hc2"><b>${esc(x.t||x.c)}</b><small>${esc(dayDate(x))}</small></div>
-      <ul class="hc3">${x.a.map(a=>{const op=/^opcional/i.test(a);const tx=a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"");return `<li${op?' class="op"':""}>${op?"<b>Opcional</b> ":""}${esc(tx)}</li>`}).join("")}</ul></div>`;
+    const hDay=(x,last,sk)=>`<div class="hday${last?" last":""}"><div class="hc1"><span class="hpill">${x.n2>x.n?"Días "+x.n+" – "+x.n2:"Día "+x.n}</span></div><div class="hc2"><b>${esc(x.t||x.c)}</b><small>${esc(dayDate(x))}</small></div>
+      <ul class="hc3">${x.a.filter(a=>!sk||a!==sk).map(a=>{const op=/^opcional/i.test(a);const tx=a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"");return `<li${op?' class="op"':""}>${op?"<b>Opcional</b> ":""}${esc(tx)}</li>`}).join("")}</ul></div>`;
     const nSt=stops.length;
     secs.forEach((s,si)=>{const L=x=>x===s.d.at(-1);
       const t0=hTr(s);if(t0)B.push({c:"gk",h:`<div class="htrw">${t0}</div>`});
-      B.push({c:si?"gk":"isec",h:(si?"":`<div class="htitle"><b>Itinerario día a día</b><p>${esc(range)} · ${totD} días · ${nn(totN)}${d.it_op?" · Operado por "+esc(d.it_op):""}</p></div>`)+hCity(s)+(s.d[0]?hDay(s.d[0],L(s.d[0])):"")});
+      B.push({c:si?"gk":"isec",h:(si?"":`<div class="htitle"><b>Itinerario día a día</b><p>${esc(range)} · ${totD} días · ${nn(totN)}${d.it_op?" · Operado por "+esc(d.it_op):""}</p></div>`)+hCity(s)+(s.d[0]?hDay(s.d[0],L(s.d[0]),s.i?conn(s):""):"")});
       s.d.slice(1).forEach(x=>B.push({c:"gk",h:hDay(x,L(x))}))});
     const ops=[];DS.forEach(x=>x.a.forEach(a=>{if(/^opcional/i.test(a))ops.push([x.n,a.replace(/^opcional(es)?\s*[:\-–]?\s*/i,"")])}));
     if(ops.length)B.push({c:"isec",h:`<div class="opsb"><b>Actividades opcionales · con costo adicional, se pagan aparte</b>${ops.map(([n,t])=>`<div><em>Día ${n}</em><span>${esc(t)}</span></div>`).join("")}</div>`});
@@ -1634,7 +1634,14 @@ function render(){
     // documentos requeridos antes de la inversión (Sara: después de "Tu inversión" no se ve bien ni va en ese orden)
     if(docsBox(d))B.push({c:"isec",h:docsBox(d)});
     const pa=num(d.it_pa)||num(d.padulto),pk=num(d.it_pn)||num(d.pnino),ph0=hero||(stops.find(s=>s.ph)||{}).ph||"";
-    B.push({c:"isec",h:`<p class="h2">Tu inversión</p><div class="ivs"><div class="iv">${ph0?`<div class="ph" ${bg(ph0)}></div>`:""}<div class="in"><div class="lb">${esc(pax)}${d.it_acom?" · "+esc(d.it_acom):""}</div><div class="nm">${esc(ttl)}${DS.length?" · "+totD+" días":""}</div>
+    const TF=parseCats(d.cats).slice(0,4);
+    if(TF.length>1){const ciu=[0,1].map(j=>{const hh=HS[j];return hh&&hh.c?hh.c:"Destino "+(j+1)});const ncol=Math.max(...TF.map(c=>c.h.length),1);
+      const th='padding:9px 10px;text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:#0b2a4a',td='padding:11px 10px;border-bottom:1px solid #d6e4e2;font-size:14px;vertical-align:middle';
+      B.push({c:"isec",h:`<p class="h2">Tarifas y hoteles</p><p style="margin:0 0 10px;font-size:13px;color:#475569">Elige la tarifa: cada una incluye el mismo programa y cambia la categoría de los hoteles. Precios por persona en acomodación doble.</p>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #0fb5a6;border-radius:8px;overflow:hidden"><thead><tr><th style="${th}">Tarifa</th>${ciu.slice(0,ncol).map(c=>`<th style="${th}">Hotel en ${esc(c)}</th>`).join("")}<th style="${th};text-align:right">Por persona</th>${ad>1?`<th style="${th};text-align:right">Total ${ad} personas</th>`:""}</tr></thead><tbody>
+      ${TF.map((c,k)=>`<tr style="background:${k%2?"#f3f8f8":"#fff"}"><td style="${td};font-weight:800;font-size:22px;color:#0fb5a6">${esc(c.n)}</td>${ciu.slice(0,ncol).map((_,j)=>`<td style="${td};font-weight:600">${esc((c.h[j]&&c.h[j].name)||"")}</td>`).join("")}<td style="${td};text-align:right;font-weight:800;font-size:17px">${copQ(c.pa)}</td>${ad>1?`<td style="${td};text-align:right;font-weight:800;font-size:17px">${copQ(c.pa*ad+(c.pn||0)*ni)}</td>`:""}</tr>`).join("")}</tbody></table>
+      ${notasBox(d)}`});}
+    else B.push({c:"isec",h:`<p class="h2">Tu inversión</p><div class="ivs"><div class="iv">${ph0?`<div class="ph" ${bg(ph0)}></div>`:""}<div class="in"><div class="lb">${esc(pax)}${d.it_acom?" · "+esc(d.it_acom):""}</div><div class="nm">${esc(ttl)}${DS.length?" · "+totD+" días":""}</div>
       ${ad?`<div class="rw${kidsDif(pk,ni)?" eq":""}"><span>Tarifa por adulto</span><span class="hl">${copQ(pa)}</span></div>`:""}${kidRows(pk,ni,"Tarifa menor","Tarifa menor ")}
       <div class="tt"><span>Total</span><span class="hl">${copQ(pa*ad+kidsSum(pk,ni))}</span></div></div></div></div>
       ${notasBox(d)}`});
@@ -1766,7 +1773,7 @@ function render(){
   const invs=invArr.join("");
   const cabs=[1,2,3,4].map(i=>({n:d["cr_c"+i+"n"],p:num(d["cr_c"+i+"p"]),k:num(d["cr_c"+i+"k"]),f:fotos.cm[i-1]})).filter(c=>c.n.trim());
   const crInv=T.crucero?`${noincBox(lines(d.cr_noinc))}<p class="h2"${invArr.length||lines(d.cr_noinc).length?' style="margin-top:22px"':""}>${cabs.length>1?"Camarotes y tarifas":"Tu camarote y tarifa"}</p><div class="cabs${cabs.length===1?" one":""}">${cabs.map((c,i)=>`<div class="cab">${c.f?`<div class="ph" ${bg(c.f)}></div>`:""}<div class="in"><div class="lb">${cabs.length>1?"Opción "+(i+1)+" · ":""}${esc(pax)}</div><div class="nm">${esc(c.n)}</div>${ad?`<div class="rw${kidsDif(c.k||c.p,ni)?" eq":""}"><span>Por adulto</span><span class="hl">${copQ(c.p)}</span></div>`:""}${kidRows(c.k||c.p,ni,"Por menor","Menor ")}<div class="tt"><span>Total</span><span class="hl">${copQ(c.p*ad+kidsSum(c.k||c.p,ni))}</span></div></div></div>`).join("")}</div>`:"";
-  const ivCore=(invArr.length?`<p class="h2">Tu inversión</p><div class="ivs${invArr.length==2?" ivtwo":invArr.length==4&&!CT?" ivfour":invArr.length>2?" ivthree":""}">${invs}</div>`:"")+voInv+crInv;
+  const ivCore=(invArr.length?`<p class="h2">Tu inversión</p><div class="ivs${invArr.length==2?" ivtwo":invArr.length==4?" ivfour":invArr.length>2?" ivthree":""}">${invs}</div>`:"")+voInv+crInv;
   const ivBlock=ivCore+notasBox(d);
   // bloques que se acomodan solos: se llena cada página antes de abrir otra
   const blocks=[];let planAntes=false;
@@ -1808,7 +1815,7 @@ function renderDoc(){
   const E=MODE==="emi",O=MODE==="op",S=MODE==="sal";
   // pasajero: "Nombre | tiquete | Adulto / Niño 8 años / Bebé" (el tiquete y el tipo, en cualquier orden y opcionales)
   const TYP=/^(adult[oa]s?|ni[ñn][oa]s?|menor(es)?|beb[eé]s?|infantes?|inf|chd|adt)(?![a-zñáéíóú])/i;
-  const cantL=lines(d.e_pax).filter(l=>/^\s*cantidad\s*:/i.test(l)).join(" ");const names=lines(d.e_pax).filter(l=>!/^\s*cantidad\s*:/i.test(l)).map(l=>{const q=l.split("|").map(x=>x.trim());let t="",ty="",dc="";q.slice(1).forEach(x=>{if(TYP.test(x)||/^\d{1,2}\s*a[ñn]os?$/i.test(x))ty=x;else if(x){if(!t)t=x;else if(!dc)dc=x}});
+  const cantL=lines(d.e_pax).filter(l=>/^\s*cantidad\s*:/i.test(l)).join(" ");const names=lines(d.e_pax).filter(l=>!/^\s*cantidad\s*:/i.test(l)).map(l=>{const q=l.split("|").map(x=>x.trim());let t="",ty="",dc="";q.slice(1).forEach(x=>{if(TYP.test(x)||/^\d{1,2}\s*a[ñn]os?$/i.test(x))ty=x;else if(x){if(/^(c\.?c\.?|t\.?i\.?|c\.?e\.?|r\.?c\.?|p\.?p\.?t\.?|nit|pasaporte|passport|doc(umento)?)(?![a-zñáéíóú])/i.test(x)){if(!dc)dc=x}else if(!t)t=x;else if(!dc)dc=x}});
     let k=ty?(/^(ni|men|chd)/i.test(ty)||/a[ñn]os/i.test(ty)&&!/adult/i.test(ty)?"n":/^(beb|inf)/i.test(ty)?"b":"a"):"";
     const ed=(ty.match(/(\d{1,2})\s*a[ñn]os?/i)||[])[1];const lab=k==="n"?"Niño"+(ed?" · "+ed+" años":""):k==="b"?"Bebé"+(ed?" · "+ed+(ed=="1"?" año":" años"):""):k==="a"?"Adulto":"";
     return{n:q[0]||"",t,dc,k,lab}});
@@ -1883,8 +1890,8 @@ function renderDoc(){
     const condHot=[];const hb=[];if(T.hotel)HVS.forEach(h=>{const sub=HVS.length>1?" · Hotel "+(h.i+1)+" de "+HVS.length:"";
       const head=`<p class="h2 eh2">Alojamiento${sub}: ${esc(h.hotel)}</p><p class="hsub" style="margin:0 0 8px">${esc(h.ubic)}</p>${galHTML(h.f,260)}`;
       const nn=(()=>{const a=fechaVuelo(h.in),b=fechaVuelo(h.out);return a!==null&&b!==null&&b>a?Math.round((b-a)/864e5):(HVS.length===1?noches:0)})();
-      const kv=(k1,v1,k2,v2)=>`<tr><td class="k">${k1}</td><td>${esc(v1)||"&nbsp;"}</td><td class="k">${k2}</td><td>${esc(v2)||"&nbsp;"}</td></tr>`;
-      const info=`<table class="vgrid">${kv("Titular",d.cliente,"N.º de reserva",h.res)}${kv("Check-in",fh(h.in),"Check-out",fh(h.out))}${kv("Noches",nn?String(nn):"","Huéspedes",paxTxt)}${kv("Habitación",h.hab,"Alimentación",h.alim)}</table>`;
+      const kv=(k1,v1,k2,v2)=>`<tr><td class="k">${k1}</td><td>${esc(v1)||"&nbsp;"}</td><td class="k">${k2}</td><td>${esc(v2)||"&nbsp;"}</td></tr>`;const kvGrid=a=>{a=a.filter(x=>x[1]);let o="";for(let i=0;i<a.length;i+=2){const p=a[i],q=a[i+1];o+=q?`<tr><td class="k">${p[0]}</td><td>${esc(p[1])}</td><td class="k">${q[0]}</td><td>${esc(q[1])}</td></tr>`:`<tr><td class="k">${p[0]}</td><td colspan="3">${esc(p[1])}</td></tr>`}return o};
+      const info=`<table class="vgrid">${kvGrid([["Titular",d.cliente],["N.º de reserva",h.res],["Check-in",fh(h.in)],["Check-out",fh(h.out)],["Noches",nn?String(nn):""],["Huéspedes",paxTxt],["Habitación",h.hab],["Alimentación",h.alim]])}</table>`;
       const nIt=lines(h.notas).flatMap(x=>x.split(/(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/)).map(x=>x.trim()).filter(x=>x&&!/^\s*por\s+confirmar\.?\s*$/i.test(x));if(nIt.length)condHot.push({n:h.hotel,r:h.res,it:nIt});const nts="";
       if(hb.length)hb.push(`<div class="hsep"></div>`);hb.push(head,info,nts)});
     
